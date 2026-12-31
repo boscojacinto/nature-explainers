@@ -1,0 +1,58 @@
+'use strict';
+// Seven drives. Positions are metres east (x) and south (z) of the middle of each area.
+const E3 = (px, py) => [(px - 410)*3.75, (py - 410)*3.75];
+const each = (f, x0, z0, r, fn) => { const n = f.n, px = f.size/n, u0 = ((x0 - f.ox)/f.size + .5)*n - .5, v0 = ((z0 - f.oz)/f.size + .5)*n - .5, R = Math.ceil(r/px); for(let v = Math.max(1, v0 - R | 0); v < Math.min(n - 1, v0 + R); v++) for(let u = Math.max(1, u0 - R | 0); u < Math.min(n - 1, u0 + R); u++){ const x = f.ox + ((u + .5)/n - .5)*f.size, z = f.oz + ((v + .5)/n - .5)*f.size, k = v*n + u; f.h[k] = fn(x, z, f.h[k]); } };
+const segD = (x, z, P) => { let b = 1e9, bt = 0, L = 0; for(let i = 0; i < P.length - 1; i++){ const [ax, az] = P[i], [cx, cz] = P[i + 1], dx = cx - ax, dz = cz - az, l = Math.hypot(dx, dz), t = clamp(((x - ax)*dx + (z - az)*dz)/(l*l), 0, 1), d = Math.hypot(x - ax - dx*t, z - az - dz*t); if(d < b){ b = d; bt = L + t*l; } L += l; } return [b, bt]; };
+const STACKS = [[225, 765, 66, 15, 1], [290, 818, 52, 17, 2], [345, 852, 41, 15, 3], [381, 872, 24, 11, 4], [172, 898, 36, 11, 5], [160, 930, 13, 8, 6], [168, 1008, 7, 9, 7], [205, 690, 8, 8, 8]];
+const SL = {a: [-150, -190], d: [-.30, -.954]};
+const BERGS = (() => { const r = rng(5), o = []; const a = SL.a, d = SL.d; for(let i = 0; i < 6; i++){ const s = 60 + i*88, k = i % 2 ? 1 : -1; o.push([a[0] + d[0]*s - d[1]*k*4, a[1] + d[1]*s + d[0]*k*4, 13 + (i*37 % 7), i % 6]); }
+  for(let i = 0; i < 70; i++){ const x = -900 + r()*1000, z = -1050 + r()*850, m = r(); if(z > -120) continue; const [dd] = segD(x, z, [[a[0], a[1]], [a[0] + d[0]*560, a[1] + d[1]*560]]); if(dd < 52) continue; o.push([x, z, 2.5 + m*m*m*20, (r()*6) | 0]); } return o; })();
+
+
+const ROUTES = [
+{ id: 'fjardarheidi', pn: 356, pw: 436, prof: [613,608,603,604,598,599,597,599,598,598,597,597,590,581,567,560,549,546,542,528,501,472,442,417,402,378,372,365,357,334,310,279,248,227,193,175,146,121,102,86,68,45,26,11,7,4,3,5], name: 'Fjarðarheiði', road: '93', where: 'Heath, hairpins and a fjord', km: 14.4, surf: 'Paved mountain road', half: 3.6, pin: [88.5, 40.5],
+  line: 'Rolls across a bare heath at 600 m, passes a long lake, then drops in hairpins to Seyðisfjörður.', tip: 'The heath freezes first. Brake before the hairpins, not in them.',
+  strata: .9, rock: [.085, .076, .066], deep: [.008, .04, .055], shallow: [.02, .07, .08], sea: true, moss: .5, hum: 1.05, chop: .6, verge: [.10, .096, .088],
+  light: {golden: [262, 9], noon: [185, 40], dull: [200, 30], aurora: [160, 34], dusk: [232, 5]}, wind: [4.5, -2.2], start: 'dusk', zones: [[13450, 1e5, 50]],
+  town: {c: [5010, -1330], r: 330, n: 90}, houses: [], church: {at: [5038, -1514], wall: [.36, .55, .68], roof: [.22, .24, .26]}, foss: [{at: [3034, 824], w: 13, h: 27}, {at: [2330, 760], w: 6, h: 16}], poles: [[300, 5200], [9800, 13300]], sheep: [6900, 9200, 12100], horses: [], birds: {c: [4700, 60, -900], r: 130, n: 22},
+  stops: [{n: 'Heiðarvatn', s: 2050, p: [-2350, 600, 250]}, {n: 'View to Seyðisfjörður', s: 7450, p: [4400, 120, -700]}, {n: 'Gufufoss', near: [3034, 824], p: [3034, 100, 824]}] },
+{ id: 'kirkjufell', pn: 230, pw: 245, prof: [12,11,11,13,13,10,5,3,3,5,6,6,4,14,10,6,5,3,4,5,6,9,10,12,11,8,5,5,6,7,7,12,12,13,13,8,10,8,11,9,8,12,12,14,17,19,23,20], name: 'Past Kirkjufell', road: '54', where: 'Snæfellsnes coast', km: 9.9, surf: 'Paved coast road', half: 3.5, pin: [14.12, 52.12],
+  line: 'Leaves Grundarfjörður, passes right under Kirkjufell and its falls, then follows the shore west.', tip: 'Everyone brakes for the view here. Keep your distance.',
+  strata: 1, chop: .55, rock: [.115, .098, .082], deep: [.008, .045, .06], shallow: [.03, .10, .11], sea: true, moss: .55, rough: {terrace: .5, step: 11, amp: .8, hum: .45}, hum: .75,
+  light: {golden: [-62, 9], noon: [185, 40], dull: [200, 32], aurora: [150, 34], dusk: [215, 5]}, wind: [2.2, -1.2], start: 'golden', zones: [[0, 900, 50]],
+  sculpt(f){ const c = [-316, 903]; each(f, -322, 900, 60, (x, z, h) => { const dx = x - c[0], dz = z - c[1], r = Math.hypot(dx, dz), a = Math.atan2(dz, dx); // open to the south-east
+      const rim = 17 + 2.2*Math.sin(a*5 + 1), opening = smooth(1.9, 1.1, Math.abs(a - .15)); const wall = smooth(rim - 1.6, rim + 1.6, r); let H = lerp(9.4, Math.max(h, 18.8 + (r - rim)*.05), wall); H = lerp(H, Math.min(h, 9.6 + r*.02), opening); return lerp(H, h, smooth(28, 48, r)); }); },
+  falls: [{at: [-333.5, 899], w: 7, top: 19.4, bot: 9.2, dir: [1, 0.05], mist: 10}, {at: [-332, 909.5], w: 5, top: 19.2, bot: 9.2, dir: [.9, -.4], mist: 7}, {at: [-329.5, 888.5], w: 4, top: 19, bot: 9.2, dir: [.8, .6], mist: 5}],
+  houses: [[-385, 200, 1], [-398, 232, 0], [-1080, 420, 2], [-1064, 445, 1]], town: {c: [2010, 880], r: 430, n: 95}, farms: [3600, 5300, 7600, 8800], poles: [[1100, 3000], [4300, 8200]], sheep: [1700, 4700, 6500, 8300], horses: [5600], people: [[-252, 948], [-247, 951], [-243, 940], [-238, 955], [-240, 930]], birds: {c: [-600, 60, 200], r: 160, n: 26},
+  stops: [{n: 'Kirkjufell and its falls', near: [-250, 985], p: [-150, 250, -300]}, {n: 'Kirkjufell from the west', s: 5200, p: [-91, 260, -561]}, {n: 'Breiðafjörður', s: 9200, p: [-6100, 10, -4200]}] },
+{ id: 'oxi', pn: 516, pw: 588, prof: [4,5,3,10,11,6,13,24,37,37,44,50,68,93,96,113,150,180,220,259,296,322,351,355,383,400,407,417,427,449,472,506,521,530,528,513,512,501,505,496,492,480,473,464,465,459,439,427], name: 'Öxi pass', road: '939', where: 'Eastfjords gravel', km: 15.8, surf: 'Gravel, steep', half: 2.8, gravel: true, pin: [84.3, 51.8],
+  line: 'A gravel shortcut that climbs from the shore of Berufjörður to 530 m, bend after bend, beside a gorge.', tip: 'Loose stones on hard ground feel like marbles. Turn gently.',
+  strata: 1, rock: [.090, .078, .066], deep: [.01, .05, .065], shallow: [.03, .08, .09], sea: true, moss: .6, hum: 1.1, verge: [.105, .096, .084],
+  light: {golden: [120, 12], noon: [185, 42], dull: [200, 32], aurora: [165, 34], dusk: [228, 5]}, wind: [3, 1.4], start: 'noon', zones: [],
+  houses: [], farms: [900, 2900], foss: [{at: [1160, 2190], w: 11, h: 21}, {at: [-900, 1560], w: 5, h: 18}], poles: [], sheep: [1700, 3300, 5000, 9800, 12500], horses: [2300], birds: {c: [1200, 160, 2200], r: 120, n: 14},
+  stops: [{n: 'Folaldafoss', near: [1160, 2190], p: [1160, 100, 2190]}, {n: 'Berufjörður from above', s: 6900, p: [4400, 40, 3900]}, {n: 'Top of the pass', s: 11150, p: [-5200, 640, 400]}] },
+{ id: 'vik', pn: 311, pw: 351, prof: [12,15,17,17,20,20,20,19,22,23,23,26,56,84,100,107,118,117,117,112,114,115,118,111,105,91,77,69,65,53,30,15,6,5,4,4,4,4,4,4,4,4,4,6,4,4,6,7], name: 'Over the hill to Vík', road: '1', where: 'Ring Road, south coast', km: 12.9, surf: 'Paved main road', half: 3.75, pin: [49.69, 92.0],
+  line: 'The Ring Road climbs over the shoulder of Reynisfjall and falls to the black beach at Vík.', tip: 'Wind pours over the top. Hold the wheel with both thumbs.',
+  strata: .7, rock: [.062, .056, .050], deep: [.010, .05, .065], shallow: [.035, .10, .105], sea: true, moss: .85, rough: {terrace: .4, step: 9, amp: 1.25, hum: .5}, hum: .8, stacks: STACKS,
+  light: {golden: [238, 11], noon: [185, 42], dull: [200, 32], aurora: [160, 34], dusk: [236, 5]}, wind: [-3.6, -1.8], start: 'golden', zones: [[8250, 9750, 50]],
+  town: {c: [1560, -1370], r: 300, n: 85}, houses: [[-590, -640, 1], [-545, -10, 2], [-440, 60, 1]], church: {at: [1470, -1660], wall: [.74, .74, .72], roof: [.42, .055, .04]}, farms: [600, 1700, 2700, 11200], poles: [[300, 3200], [9900, 12700]], sheep: [2300, 5200, 6400, 10700], horses: [1200, 11700], birds: {c: [1300, 60, -200], r: 170, n: 34},
+  stops: [{n: 'Dyrhólaey across the plain', s: 4650, p: [-4479, 60, 809]}, {n: 'Vík church', s: 8380, p: [1470, 95, -1660]}, {n: 'Reynisdrangar', s: 9350, p: [225, 30, 765]}] },
+{ id: 'jokulsarlon', pn: 293, pw: 301, prof: [14,14,13,12,12,10,9,8,8,8,8,8,10,12,14,14,16,18,18,18,16,17,14,13,13,14,12,8,4,6,7,10,12,12,12,12,11,10,8,8,7,6,4,6,6,6,6,6], name: 'Glacier lagoon bridge', road: '1', where: 'Ring Road, below Vatnajökull', km: 12.7, surf: 'Paved, one-lane bridge', half: 3.75, pin: [73.49, 76.34],
+  line: 'Straight and fast over black outwash sand, with glaciers on one side and surf on the other.', tip: 'One lane on the bridge. Whoever is closer goes first.',
+  strata: 0, chop: .5, lift: 1.5, rock: [.10, .095, .09], deep: [.010, .085, .105], shallow: [.035, .15, .165], sea: true, moss: .1, rough: {terrace: 0, step: 8, amp: .5, hum: .6}, hum: 1, bergs: BERGS, diamonds: 1, bridges: [[7504, 7628, 1]], span: 1,
+  light: {golden: [228, 10], noon: [185, 40], dull: [200, 32], aurora: [340, 30], dusk: [240, 5]}, wind: [5, 2.4], start: 'dusk', zones: [[7150, 7950, 50]],
+  houses: [[170, -262, 3], [186, -250, 1]], poles: [[200, 6800], [8300, 12500]], sheep: [1500, 4200], horses: [], people: [[150, -190], [156, -200], [146, -214], [212, 330], [225, 322], [240, 312]], birds: {c: [40, 24, 60], r: 80, n: 34},
+  stops: [{n: 'Breiðamerkurjökull', s: 3500, p: [-3600, 200, -8200]}, {n: 'Jökulsárlón', s: 7340, p: [-230, 8, -420]}, {n: 'Diamond Beach', s: 7830, p: [230, 4, 318]}] },
+{ id: 'hvalnes', pn: 282, pw: 340, prof: [4,3,3,4,3,3,3,3,3,3,3,11,15,17,21,20,18,12,4,3,7,10,8,10,17,22,22,17,25,24,25,28,37,46,50,57,52,41,33,25,25,30,43,55,63,60,49,35], name: 'Under Eystrahorn', road: '1', where: 'Ring Road, Hvalnes', km: 11.8, surf: 'Paved, scree above and sea below', half: 3.6, pin: [85.9, 64.4],
+  line: 'Squeezes round the Hvalnes headland, then cuts across steep scree high above the Atlantic.', tip: 'Stones roll onto this road after rain. Look far ahead.',
+  strata: .35, rock: [.105, .096, .088], deep: [.010, .05, .068], shallow: [.035, .10, .11], sea: true, moss: .3, hum: .9, verge: [.11, .105, .098],
+  light: {golden: [98, 11], noon: [185, 40], dull: [200, 32], aurora: [170, 34], dusk: [225, 5]}, wind: [-4, 3], start: 'golden', zones: [],
+  houses: [], farms: [900, 2600], tower: {at: [-5, 4249]}, poles: [[200, 2700], [4600, 6400]], sheep: [1500, 3500, 5200], horses: [2100], birds: {c: [900, 60, 1500], r: 150, n: 30},
+  stops: [{n: 'Eystrahorn', s: 1300, p: [-760, 420, 2500]}, {n: 'Hvalnes lighthouse', s: 3180, p: [-5, 14, 4249]}, {n: 'Þvottárskriður scree', s: 8350, p: [2300, 40, -2300]}] },
+{ id: 'raudasandur', pn: 460, pw: 526, prof: [26,47,75,100,126,145,157,178,181,193,197,224,249,272,293,309,327,349,357,351,335,316,294,267,246,218,188,159,127,106,85,60,35,20,26,18,12,3,4,3,11,9,9,9,4,3,3,4], name: 'Down to Rauðasandur', road: '614', where: 'Westfjords gravel', km: 13.7, surf: 'Gravel, hairpins, no rails', half: 2.7, gravel: true, pin: [8.58, 36.75],
+  line: 'Climbs off a quiet fjord to 357 m, then drops through hairpins to a beach of red and gold sand.', tip: 'Brake before each hairpin, not in it. Keep off the sand: driving off the road is against the law in Iceland.',
+  strata: 1, rock: [.112, .088, .070], deep: [.008, .05, .062], shallow: [.07, .17, .15], sea: true, sand: [.72, .325, .200], sandK: .8, calm: [-250, 2200, 1800], moss: .45, hum: 1, verge: [.125, .100, .080],
+  light: {golden: [262, 15], noon: [205, 42], dull: [200, 32], aurora: [165, 34], dusk: [238, 5]}, wind: [4, 1.6], start: 'noon', zones: [],
+  houses: [[770, 4110, 3], [-1610, 400, 0]], farms: [10250], church: {at: [-1557, 456], wall: [.028, .027, .026], roof: [.05, .048, .047]}, foss: [], poles: [], sheep: [900, 4300, 9700, 11300, 12600], horses: [], birds: {c: [-300, 50, 2900], r: 160, n: 30},
+  stops: [{n: 'Patreksfjörður behind you', s: 620, p: [3200, 0, -6600]}, {n: 'First look at the red sand', s: 8450, p: [-1500, 0, 2700]}, {n: 'Red sand at Melanes', s: 13250, p: [-500, 2, 3600]}] }
+];

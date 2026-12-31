@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Iceland by road</title>
+<!-- explainer-meta -->
+<meta name="description" content="Drive seven real Icelandic roads in 3D, from the snowy Fjarðarheiði pass to the red sand of Rauðasandur, built from real road lines, elevation data and satellite colour.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Iceland by road">
+<meta property="og:description" content="Drive seven real Icelandic roads in 3D, from the snowy Fjarðarheiði pass to the red sand of Rauðasandur, built from real road lines, elevation data and satellite colour.">
+<meta property="og:url" content="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/">
+<meta property="og:image" content="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/preview.png">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Iceland by road">
+<meta name="twitter:description" content="Drive seven real Icelandic roads in 3D, from the snowy Fjarðarheiði pass to the red sand of Rauðasandur, built from real road lines, elevation data and satellite colour.">
+<meta name="twitter:image" content="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/preview.png">
+<link rel="canonical" href="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/">
+<!-- explainer-meta -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--snow:#eef3f7;--ink:#15303f;--sea:#14577d;--pink:#e9c3cf;--sky:#a9c8dc;--post:#f6b01c;--soft:#50697a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--snow);color:var(--ink);color-scheme:light;font:400 16px/1.5 Overpass,'Trebuchet MS',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}a{color:inherit}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.btn{min-height:52px;padding:4px 20px 0;border-radius:8px;font-weight:800;font-size:17px;background:#dbe6ee;color:var(--ink)}.btn.go{background:var(--post)}.btn:active{transform:translateY(1px)}
+.num{display:inline-grid;place-items:center;min-width:38px;height:28px;padding:3px 8px 0;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink);font:900 17px/1 Overpass,sans-serif;font-style:normal}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body data-screen="home">
+<canvas id="view" aria-label="Live 3D view of the road"></canvas>
+
+<style>
+#home{position:fixed;inset:0;overflow:auto;background:var(--snow)}
+#hero{position:relative;height:min(58vh,560px);background:var(--sky) url(data/hero.jpg) 50% 45%/cover}#hero h1{position:absolute;left:20px;right:20px;top:max(24px,env(safe-area-inset-top));font-weight:900;font-size:clamp(46px,13vw,104px);line-height:.92;letter-spacing:-.035em;color:#0f2c3d;max-width:6em}
+#wrap{max-width:1180px;margin:auto;padding:20px 20px max(26px,env(safe-area-inset-bottom))}#lead{max-width:38em;font-size:17px}
+#roads{margin-top:14px}#roads li{border-top:2px solid var(--ink)}#roads button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:15px 0 16px}#roads strong{font-weight:900;font-size:25px;line-height:1.08;letter-spacing:-.015em;padding-top:4px}#roads .st{font-weight:800;font-size:15px;color:#a86a00;white-space:nowrap}#roads p,#roads svg,#roads small{grid-column:1/-1}#roads p{color:var(--soft);line-height:1.42}#roads svg{width:100%;height:44px;display:block;margin-top:4px}#roads small{font-size:14px;color:var(--soft)}#roads button:hover strong{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--post)}
+#chart{position:relative;aspect-ratio:1180/837;margin:22px -4px 0;background:var(--sky);border-radius:12px;overflow:hidden}#chart img{width:100%;height:100%;display:block}#pins button{position:absolute;min-width:44px;height:44px;margin:-22px;display:grid;place-items:center;font-weight:900;font-size:14px;line-height:1}#pins button::before{content:'';position:absolute;inset:9px 5px;border-radius:5px;background:#fff;box-shadow:0 0 0 2px var(--ink);z-index:-1}#pins{position:absolute;inset:0;z-index:0}#pins button{z-index:1;padding-top:3px}
+#credits{margin-top:20px;font-size:13px;line-height:1.5;color:var(--soft);max-width:75ch}
+@media(min-width:900px){#hero{height:62vh}#hero h1{left:max(20px,calc(50vw - 570px))}#roads{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}#chart{max-width:640px}}
+</style>
+<main id="home" class="scr" data-on="home">
+  <div id="hero"><h1>Iceland by road</h1></div>
+  <div id="wrap"><p id="lead">Seven real roads, laid over the real land around them. Take the wheel of an electric super jeep, stop where the blue signs tell you to, and watch for sheep.</p>
+  <ul id="roads"></ul>
+  <div id="chart"><img src="data/iceland.webp" alt="Relief map of Iceland with the seven roads marked by number"><div id="pins"></div></div>
+  <p id="credits">Road lines: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, routed with OSRM. Heights: Copernicus through <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>, plus ArcticDEM near Kirkjufell, Vík and Jökulsárlón. Colour: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017). Road widths, bends, signs, buildings, waterfalls, traffic and animals are modelled by hand and approximate. Before a real trip, check <a href="https://umferdin.is/en">umferdin.is</a> for road conditions.</p></div>
+</main>
+
+<style>
+#load{position:fixed;inset:0;background:var(--snow);display:grid;place-content:center;text-align:center;gap:14px;padding:24px}#load h2{font-weight:900;font-size:clamp(34px,9vw,56px);line-height:1;letter-spacing:-.02em}#load div{height:8px;width:min(300px,76vw);margin:auto;background:#d3dfe8;border-radius:4px;overflow:hidden}#load i{display:block;height:100%;width:0;background:var(--post);transition:width .25s}
+</style>
+<section id="load" class="scr" data-on="load" hidden><h2></h2><div><i></i></div><p role="status"></p><button class="btn" id="loadback" hidden>Back to the roads</button></section>
+
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;display:flex;flex-direction:column;background:var(--snow);border-radius:16px 16px 0 0;box-shadow:0 -6px 26px rgba(10,34,48,.28)}.sheet .body{overflow:auto;padding:18px 18px 10px;overscroll-behavior:contain}.sheet .foot{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;padding:10px 18px max(16px,env(safe-area-inset-bottom));border-top:1px solid #cfdce6}
+#btop{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px}.chip{min-height:44px;padding:3px 16px 0;border-radius:8px;background:rgba(238,243,247,.92);font-weight:800;font-size:15px}
+#bhead{display:flex;gap:12px;align-items:center}#bname{font-weight:900;font-size:30px;line-height:1.02;letter-spacing:-.02em;padding-top:5px}#bwhere{color:var(--soft);font-weight:600;margin-top:4px}#bline{margin-top:8px}#btip{margin-top:6px;font-weight:800}
+#bprof{position:relative;height:74px;margin-top:12px}#bprof svg{width:100%;height:70px;display:block}#bprof b{position:absolute;top:0;bottom:4px;width:2px;margin-left:-1px;background:var(--post)}#bprof b::before{content:'';position:absolute;top:0;left:-6px;width:14px;height:14px;border-radius:3px;background:#1b56b3;box-shadow:0 0 0 1.5px #fff}#bprof span{position:absolute;right:0;bottom:6px;font-size:13px;font-weight:600;background:rgba(237,243,248,.88);padding:0 5px;border-radius:3px}#bstops{font-size:14px;color:var(--soft)}
+.lab{margin-top:18px;font-weight:800;font-size:15px}.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.seg button{flex:1 1 auto;min-height:44px;padding:3px 12px 0;border-radius:8px;background:#dbe6ee;font-weight:600;font-size:15px}.seg [aria-pressed=true]{background:var(--sea);color:#fff;font-weight:800}.sub{font-size:14px;color:var(--soft);margin-top:6px}
+#paint{display:flex;gap:10px;margin-top:8px}#paint button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}#paint [aria-pressed=true]{box-shadow:0 0 0 3px var(--snow),0 0 0 6px var(--ink)}
+@media(min-width:900px){.sheet{right:auto;top:0;width:430px;max-height:none;border-radius:0}.sheet .body{padding:78px 26px 12px;flex:1}.sheet .foot{padding:14px 26px 22px}#bname{font-size:38px}}
+@media(max-height:480px) and (orientation:landscape){.sheet{right:auto;top:0;width:min(420px,54vw);max-height:none;border-radius:0}.sheet .body{padding-top:66px;flex:1}}
+</style>
+<section id="brief" class="sheet scr" data-on="brief" hidden><div class="body">
+  <div id="bhead"><span class="num" id="bnum"></span><h2 id="bname"></h2></div><p id="bwhere"></p><p id="bline"></p><p id="btip"></p><div id="bprof"></div><p id="bstops"></p>
+  <p class="lab">How to drive it</p><div class="seg" id="mode" role="group" aria-label="Mode"><button data-k="trip">Road trip</button><button data-k="rally">Rally</button></div><p class="sub" id="modenote"></p>
+  <p class="lab">Light and weather</p><div class="seg" id="light" role="group" aria-label="Light and weather"></div>
+  <p class="lab">Driving help</p><div class="seg" id="help" role="group" aria-label="Driving help"><button>On</button><button>Off</button></div><p class="sub" id="helpnote"></p>
+  <p class="lab">Paint</p><div id="paint" role="group" aria-label="Paint"></div>
+</div><div class="foot"><button class="btn" id="watch">Watch film</button><button class="btn go" id="go">Drive</button></div></section>
+<nav id="btop" class="scr" data-on="brief" hidden><button class="chip" id="bback">All roads</button></nav>
+
+<style>
+#film{position:fixed;inset:0;pointer-events:none}#film button{pointer-events:auto}#film::before,#film::after{content:'';position:absolute;left:0;right:0;height:max(9vh,76px);background:#070d11}#film::before{top:0;height:max(5vh,34px)}#film::after{bottom:0}#fade{position:absolute;inset:0;background:#070d11}
+#ftitle{position:absolute;left:20px;right:20px;bottom:calc(max(9vh,76px) + 20px);color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.5);opacity:0}#ftitle b{display:block;font-weight:900;font-size:clamp(36px,10vw,84px);line-height:.95;letter-spacing:-.025em}#ftitle span{font-weight:600;font-size:17px}
+#fctl{position:absolute;z-index:2;left:18px;right:18px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between}#fctl .btn{min-height:46px;font-size:16px}#fctl .btn:not(.go){background:rgba(238,243,247,.16);color:#fff}#fbar{position:absolute;z-index:2;left:0;right:0;bottom:0;height:3px}#fbar i{display:block;height:100%;width:0;background:var(--post)}
+</style>
+<section id="film" class="scr" data-on="film" hidden><div id="fade"></div><div id="ftitle"><b></b><span></span></div><div id="fctl"><button class="btn" id="fexit">Stop</button><button class="btn go" id="take">Take the wheel</button></div><div id="fbar"><i></i></div></section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 4px rgba(5,22,32,.8);user-select:none;-webkit-user-select:none}#hud button,#wheel{pointer-events:auto}#hud::before{content:'';position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(rgba(10,32,46,.55),transparent)}
+#htop{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:14px;display:flex;align-items:center;gap:10px}.rnd{width:46px;height:46px;border-radius:50%;background:rgba(15,42,58,.66);color:#fff;display:grid;place-items:center;flex:none}.rnd svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#dname{flex:1;font-weight:800;font-size:16px;line-height:1.1;padding-top:3px}#clock{font-weight:900;font-size:20px;font-variant-numeric:tabular-nums;white-space:pre}
+#shots{display:flex;gap:5px}#shots i{width:18px;height:18px;border-radius:4px;background:rgba(15,42,58,.55);box-shadow:inset 0 0 0 2px #fff}#shots i.on{background:#1b56b3}
+#dp{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:16px;right:16px;height:30px}#dp svg{width:100%;height:30px;display:block;opacity:.85}#dp i{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--post)}
+#coach{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 96px);translate:-50% 0;width:max-content;max-width:min(88vw,480px);padding:9px 16px 6px;border-radius:8px;background:rgba(15,42,58,.86);font-weight:800;font-size:17px;line-height:1.25;text-align:center;text-shadow:none}#coach:empty{display:none}#coach.good{background:#1d7a4c}#coach.bad{background:#b3261e}#coach.photo{background:#1b56b3}#coach.road{background:#ffcf1a;color:#111}
+#gauge{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 158px);translate:-50% 0;display:flex;align-items:center;gap:10px}#spd{font-weight:900;font-size:62px;line-height:.8;letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding-top:9px;min-width:1.9ch;text-align:right}#gauge small{font-weight:600;font-size:14px;align-self:end}#lim{width:44px;height:44px;border-radius:50%;border:5px solid #c8201a;background:#ffd84a;color:#111;font-weight:900;font-size:17px;display:grid;place-items:center;padding-top:3px;text-shadow:none}#lim.hot{animation:p .5s infinite alternate}@keyframes p{to{transform:scale(1.18)}}
+#side{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 156px);display:grid;gap:10px}#bphoto.live{background:#1b56b3;box-shadow:0 0 0 3px #fff;animation:p .6s infinite alternate}.rally #bphoto{display:none}#bsnd[data-k="0"]{opacity:.55}
+#wheel{position:absolute;left:0;bottom:0;width:52%;height:calc(max(18px,env(safe-area-inset-bottom)) + 210px);touch-action:none}#wheel .pad{position:absolute;left:20px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 26px);width:168px;height:76px;border-radius:38px;background:rgba(15,42,58,.36);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}#wheel .pad::before{content:'';position:absolute;left:50%;top:16px;bottom:16px;width:2px;margin-left:-1px;background:rgba(255,255,255,.4)}#wheel i{position:absolute;left:52px;top:6px;width:64px;height:64px;border-radius:50%;background:var(--snow);box-shadow:0 3px 12px rgba(0,0,0,.4)}#wheel.on i{background:var(--post)}#wheel small{position:absolute;left:20px;width:168px;text-align:center;bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;font-weight:600}
+#pedals{position:absolute;right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 8px);display:flex;gap:12px;align-items:end}#pedals button{width:74px;border-radius:14px;background:rgba(15,42,58,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);color:#fff;font-weight:800;font-size:16px;touch-action:none;-webkit-touch-callout:none}#brake{height:88px}#gas{height:124px}#pedals .on{background:var(--post);color:#111;text-shadow:none}
+#flash{position:absolute;left:50%;top:50%;width:200px;height:250px;margin:-125px -100px;background-size:cover;border:9px solid #fff;border-bottom-width:30px;box-shadow:0 10px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none}#flash.go{animation:f 1.7s ease-out}@keyframes f{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:rotate(-3deg)}70%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:translateY(-40px) rotate(-5deg) scale(.8)}}
+#pause{position:absolute;inset:0;display:grid;place-content:center;gap:12px;padding:24px;background:rgba(15,42,58,.86);pointer-events:auto;text-align:center;text-shadow:none;z-index:5}#pause h2{font-weight:900;font-size:40px;line-height:1}#pause p{max-width:30em}#pause div{display:grid;gap:10px;margin-top:8px;width:min(280px,80vw);justify-self:center}
+@media(min-width:900px){#coach{font-size:20px}#gauge{left:36px;translate:0 0;bottom:34px}#spd{font-size:84px}#dp{left:auto;width:340px;top:20px;right:20px}#htop{right:380px}#side{top:84px}}
+@media(max-height:480px) and (orientation:landscape){#gauge{bottom:14px}#spd{font-size:50px}#dp{left:auto;width:30vw;top:16px;right:16px}#htop{right:34vw}#coach{top:64px;font-size:15px}#side{top:62px;right:10px;grid-template-columns:auto auto;gap:8px}#gas{height:104px}#brake{height:80px}}
+@media(hover:hover) and (pointer:fine){#wheel,#pedals{display:none}}
+</style>
+<section id="hud" class="scr" data-on="drive" hidden>
+  <div id="wheel"><div class="pad"><i></i></div><small>drag to steer</small></div>
+  <div id="pedals"><button id="brake">Brake</button><button id="gas">Gas</button></div>
+  <div id="htop"><button class="rnd" id="hback" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button><div id="dname"></div><div id="shots" aria-label="Photo stops"></div><div id="clock" hidden></div></div>
+  <div id="dp"></div><p id="coach" role="status"></p>
+  <div id="gauge"><div id="spd">0</div><small>km/h</small><div id="lim" aria-label="Speed limit">90</div></div>
+  <div id="side"><button class="rnd" id="bphoto" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="rnd" id="bview" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="rnd" id="breset" aria-label="Back onto the road"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button><button class="rnd" id="bsnd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button></div>
+  <div id="flash"></div>
+  <div id="pause" hidden><h2></h2><p></p><div><button class="btn go" id="resume">Keep driving</button><button class="btn" id="again">Start again</button><button class="btn" id="leave">Leave</button></div></div>
+</section>
+<style>
+#rtitle{font-weight:900;font-size:28px;line-height:1.05;letter-spacing:-.02em}#rbig{font-weight:900;font-size:66px;line-height:.9;letter-spacing:-.03em;margin-top:12px;display:flex;gap:8px;font-variant-numeric:tabular-nums}#rbig i{width:46px;height:46px;background:#cddae4;clip-path:polygon(50% 0,62% 36%,100% 36%,69% 58%,81% 95%,50% 72%,19% 95%,31% 58%,0 36%,38% 36%)}#rbig i.on{background:var(--post)}#rsub{margin-top:8px;color:var(--soft);font-weight:600}
+#rlist{margin-top:14px}#rlist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0 7px;border-top:1px solid #cfdce6}#rlist b{font-weight:800;text-align:right}#rlist .ok b{color:#1d7a4c}
+#rcards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -18px 0;padding:4px 18px 12px}#rcards figure{flex:none;width:176px;scroll-snap-align:center;background:#fff;padding:8px 8px 10px;box-shadow:0 3px 12px rgba(10,34,48,.22)}#rcards img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}#rcards figcaption{font-weight:800;font-size:14px;line-height:1.2;margin-top:8px}
+#result .foot{grid-template-columns:1fr 1fr}#result .go{grid-column:1/-1}
+</style>
+<section id="result" class="sheet scr" data-on="result" hidden><div class="body"><h2 id="rtitle"></h2><div id="rbig"></div><p id="rsub"></p><ul id="rlist"></ul><div id="rcards"></div></div><div class="foot"><button class="btn go" id="rnext"></button><button class="btn" id="ragain">Drive again</button><button class="btn" id="rback">This road</button></div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="js/1-shaders.js"></script><script src="js/2-terrain.js"></script><script src="js/3-road.js"></script><script src="js/4-routes.js"></script><script src="js/5-world.js"></script><script src="js/6-car.js"></script><script src="js/7-game.js"></script>
+</body></html>
