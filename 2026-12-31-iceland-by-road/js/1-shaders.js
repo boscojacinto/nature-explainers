@@ -73,7 +73,7 @@ float hs(highp sampler2D t, vec4 L, vec2 p){
   return mix(mix(texelFetch(t, i, 0).r, texelFetch(t, i + ivec2(1,0), 0).r, f.x), mix(texelFetch(t, i + ivec2(0,1), 0).r, texelFetch(t, i + ivec2(1,1), 0).r, f.x), f.y);
 }
 float edge(vec2 p, vec4 L){ vec2 q = abs(p - L.xy)/L.z*2.; return 1. - smoothstep(.88, .985, max(q.x, q.y)); }
-uniform sampler2D rW, tD, lakeT; uniform vec4 uW; uniform float uHum;
+uniform sampler2D rW, tD, lakeT; uniform vec4 uW; uniform float uHum, uRiv;
 vec2 rwin(vec2 p){ vec2 u = (p - uW.xy)/uW.z + .5; if(min(u.x, u.y) < .003 || max(u.x, u.y) > .997) return vec2(60., 0.); return textureLod(rW, u, 0.).rg; }
 float gB = 0.;
 float bank(float d){ return .34 + clamp(d - .6, 0., 4.2)*.24; } // how far the ground lies under the road, going out from its edge
@@ -83,8 +83,8 @@ float ground(vec2 p){
   if(e1 > 0.) h = mix(h, hs(h1, L1, p), e1);
   if(e0 > 0.) h = mix(h, hs(h0, L0, p), e0);
   if(e1 <= 0.) return h;
-  vec2 r = rwin(p); float w = 1. - smoothstep(uW.w + 5., uW.w + 17., r.x), lk = textureLod(lakeT, (p - uNr.xy)/uNr.z + .5, 0.).r;
-  float b = (textureLod(tD, p/70. + .5/256., 0.).r*2.2 + textureLod(tD, p/19. + .5/256., 0.).r*.75)*uHum*(1. - e0)*smoothstep(1.2, 5., h)*(1. - lk);
+  vec2 r = rwin(p); float w = 1. - smoothstep(uW.w + 5., uW.w + 17., r.x), rv; vec2 lq = textureLod(lakeT, (p - uNr.xy)/uNr.z + .5, 0.).rg; float lk = lq.r; rv = uRiv*lq.g;
+  float b = (textureLod(tD, p/70. + .5/256., 0.).r*2.2 + textureLod(tD, p/19. + .5/256., 0.).r*.75)*uHum*(1. - e0)*smoothstep(1.2, 5., h)*(1. - lk); if(rv > 0.) b = b*(1. - rv) - rv*.95; // a river bed
   gB = b*(1. - w) - w*.35*smoothstep(uW.w + 3., uW.w + 6., r.x); return h + b*(1. - w) + w*(r.y - bank(r.x - uW.w));
 }`;
 GL.terrainV = GL.common + GL.heights + `
@@ -97,10 +97,12 @@ void main(){
 }`;
 GL.water = `
 uniform sampler2D tW, near, wide; uniform highp sampler2D hR; uniform vec3 uDeep, uShal; uniform float uRef, uSea, uChop;
+vec2 gK = vec2(0.); float gUp = .4; // place along and across the river; above 1: soft reflections
 // what the water mirrors: sky first, then the hills found by walking the reflected ray over the height map
 vec3 mirror(vec3 p, vec3 r){
   vec3 c = skyL(r, 2.2) + aurora(r);
   if(uSk.z < .5){ float n = cloudAt(p.xz + r.xz/max(r.y, .06)*1500.); c = mix(c, uSunC*.13 + uAmb*.75, .5*smoothstep(1.02 - uCloud, 1.3 - uCloud, n)*step(.02, uCloud)); }
+  if(gUp > 1.) return mix(c*.30 + uAmb*vec3(.050, .052, .046), c, smoothstep(.05, .38, r.y)); // a river lies low: hillsides below, sky above
   if(uRef > .5){
     float t = 14.;
     for(int i = 0; i < 15; i++){
@@ -115,11 +117,12 @@ vec3 mirror(vec3 p, vec3 r){
 }
 vec3 waterCol(vec3 p, float depth, vec2 flow, float riv, vec3 bed, float shade){
   vec3 V = normalize(uCam - p); float dist = length(uCam - p); vec2 a, b, c2;
-  if(riv > .5){ vec2 q = vec2(dot(p.xz, flow), dot(p.xz, vec2(-flow.y, flow.x))); a = texture(tW, vec2(q.x*.021 - uT*.055, q.y*.09)).xy; b = texture(tW, vec2(q.x*.055 - uT*.12, q.y*.21 + .3)).xy; c2 = b; vec2 s = (a + b - 1.); s = flow*s.x + vec2(-flow.y, flow.x)*s.y; a = s*.5 + .5; b = a; }
+  if(riv > .5){ vec2 q = riv > 1.5 ? gK : vec2(dot(p.xz, flow), dot(p.xz, vec2(-flow.y, flow.x))); a = texture(tW, vec2(q.x*.021 - uT*.055, q.y*.09)).xy; b = texture(tW, vec2(q.x*.055 - uT*.12, q.y*.21 + .3)).xy; c2 = b; vec2 s = (a + b - 1.); s = flow*s.x + vec2(-flow.y, flow.x)*s.y; a = s*.5 + .5; b = a; }
   else { a = texture(tW, p.xz*.013 + uWind*uT*.0045).xy; b = texture(tW, p.zx*.047 - uWind.yx*uT*.013).xy; c2 = texture(tW, p.xz*.21 + uWind*uT*.05).xy; }
   float far = exp(-dist/900.), calm = mix(.32, uChop, uSea)*(.45 + 1.1*texture(tN, p.xz/760. + uWind*uT*.0006).r);
   vec2 s = ((a - .5)*1.1 + (b - .5)*.9 + (c2 - .5)*.5*exp(-dist/90.))*calm*mix(.35, 1., far)*(riv > .5 ? .55 : .62);
-  vec3 N = normalize(vec3(s.x, 1., s.y)); vec3 R = reflect(-V, N); R.y = abs(R.y) + .003; R = normalize(R);
+  if(riv > 1.5) s *= mix(.16, 1., smoothstep(.03, .42, V.y));
+  vec3 N = normalize(vec3(s.x, 1., s.y)); vec3 R = reflect(-V, N); R.y = abs(R.y) + (riv > 1.5 ? .05 : .003); R = normalize(R);
   float nv = max(dot(N, V), 0.), F = .02 + .98*pow(1. - nv, 5.); F = min(F, .92);
   vec3 body = mix(uShal, uDeep, 1. - exp(-depth*.28)); body *= (uAmb*1.15 + uSunC*.42*max(uSun.y, .05)*shade);
   body = mix(body, bed*(uAmb + uSunC*uSun.y*shade*.8)*.55, exp(-depth*(riv > .5 ? 1.5 : .95)));
@@ -130,7 +133,7 @@ vec3 waterCol(vec3 p, float depth, vec2 flow, float riv, vec3 bed, float shade){
 GL.terrainF = GL.common + GL.water + `
 in vec3 vP, vNn; in float vH, vRd, vB; out vec4 o;
 uniform highp sampler2DArray tM; vec3 TX(vec2 u, float l){ return texture(tM, vec3(u, l)).rgb; } vec3 TR(vec2 p, float l){ vec3 t = TX(vec2(.8*p.x - .6*p.y, .6*p.x + .8*p.y), l); vec2 q = t.gb - .5; t.gb = vec2(.8*q.x + .6*q.y, .8*q.y - .6*q.x) + .5; return t; }
-uniform sampler2D lakeT, n0, n1, n2, mask, flowT; uniform vec4 L0, uW; uniform vec3 uRock, uRoad; uniform float uMoss, uStrata, uSnow, uWetS; uniform vec3 uSandC, uCalm; uniform float uSandK;
+uniform sampler2D lakeT, n0, n1, n2, mask, flowT; uniform vec4 L0, uW; uniform vec3 uRock, uRoad; uniform float uMoss, uStrata, uSnow, uWetS; uniform vec3 uSandC, uCalm; uniform float uSandK, uRiv, uKeep;
 float edge0(vec2 p){ vec2 q = abs(p - L0.xy)/L0.z*2.; return 1. - smoothstep(.88, .985, max(q.x, q.y)); }
 void main(){
   if(vRd < uW.w - 1.5){ o = vec4(.09, .09, .09, 1.); return; } // the road lies on top here
@@ -155,7 +158,8 @@ void main(){
     }
   } else {
     float g = sat((sa.g - max(sa.r*.93, sa.b*1.05))*42. + .25), lum = dot(sa, vec3(.3, .5, .2)), snow = smoothstep(.34, .52, min(sa.r, min(sa.g, sa.b)))*uSnow; float gd = sa.g - sa.r; if(uSandK > 0.) { float lo = smoothstep(14., 8., vH); g = mix(g, max(g*smoothstep(.0, .012, gd), smoothstep(.004, .03, gd)*.9)*mix(1., smoothstep(.20, .11, lum), smoothstep(7., 4., vH)), lo); }
-    sa = mix(sa, vec3(dot(sa, vec3(.34, .45, .21))), .34*(1. - g)*smoothstep(7., 14., vH));
+    float rv = uRiv > .5 && en > 0. ? texture(lakeT, (p - uNr.xy)/uNr.z + .5).g : 0.; g *= 1. - smoothstep(.05, .40, rv + (texture(tN, p/19.).r - .5)*.2);
+    sa = mix(sa, vec3(dot(sa, vec3(.34, .45, .21))), .34*(1. - uKeep)*(1. - g)*smoothstep(7., 14., vH));
     float nd = exp(-dist/260.), md = exp(-dist/1700.), fd = exp(-dist/6500.);
     if(uSea > .5){ float b = smoothstep(9., 3., vH)*(1. - g); if(uSandK > 0.) b *= max(smoothstep(.004, -.03, gd), smoothstep(.11, .20, lum)); sa = mix(sa, uSandC*(.8 + .5*texture(tN, p/55.).b)*mix(1., clamp(dot(sa, vec3(.3, .5, .2))*3.4, .34, 1.35), uSandK), b*.88); }
     vec3 dg = vec3(.5), ds = vec3(.5), ds2 = vec3(.5), dg2 = TR(p/17. + .37, 7.); bool open_ = rockW < .99 && uWin < .5; if(open_ && g > .01 && dist < 700.) dg = mix(TX(p/2.4, 0.), TR(p/5.1 + .3, 7.), smoothstep(.42, .60, texture(tN, p/33.).g)); if(open_ && g < .99){ ds2 = TR(p/29., 2.); if(dist < 700.) ds = mix(TX(p/3.3, 2.), TR(p/2.1, 3.), smoothstep(.60, .74, texture(tN, p/47. + .3).b)*.8); }
@@ -172,10 +176,11 @@ void main(){
     float mossy = smoothstep(5., 18., vH)*smoothstep(.40, .70, rk2.r*.55 + n.y*.62 + (texture(tN, p/140. + vP.y/90.).b - .5)*.5)*uMoss; rock = mix(rock, vec3(.062, .082, .026)*(.55 + dg2.r*.95), mossy);
     rock *= 1. - led*.62; base *= 1. + .22*smoothstep(.93, .99, lf)*smoothstep(.12, .25, 1. - n.y)*uStrata;
     // bare slopes are scree, not smooth sand: stones at two sizes, greyer than the satellite says
-    float scree = (1. - g)*smoothstep(.015, .10, 1. - n.y)*smoothstep(5., 14., vH)*(1. - rockW); if(scree > .01){ vec3 k1 = TX(p/4.6, 3.), k2 = TR(p/23., 3.); vec3 sr = mix(vec3(dot(sa, vec3(.34, .45, .21))), sa, .45); vec2 fw = pow(abs(N.xy*2. - 1.) + .01, vec2(5.)); fw /= fw.x + fw.y; float gul = texture(tN, vec2(p.y/43., vP.y/310.)).b*fw.x + texture(tN, vec2(p.x/43. + .5, vP.y/310.)).b*fw.y, gu2 = texture(tN, vec2(p.y/27. + gul*.2, vP.y/240.)).r*fw.x + texture(tN, vec2(p.x/27. + gul*.2, vP.y/240.)).r*fw.y; sr = mix(sr, uRock, .30)*(.30 + mix(.5, k1.r, nd)*.72 + k2.r*.66)*(.74 + smoothstep(.28, .72, gul)*.30 + smoothstep(.25, .75, gu2)*.12)*(.66 + dr3.r*.62); base = mix(base, sr, scree*.88); dn = mix(dn, (k1.gb - .5)*1.25*nd + (k2.gb - .5)*.95*md, scree*.88); }
+    float scree = (1. - g)*smoothstep(.015, .10, 1. - n.y)*smoothstep(5., 14., vH)*(1. - rockW); if(scree > .01){ vec3 k1 = TX(p/4.6, 3.), k2 = TR(p/23., 3.); vec3 sr = mix(vec3(dot(sa, vec3(.34, .45, .21))), sa, mix(.45, 1.25, uKeep)); vec2 fw = pow(abs(N.xy*2. - 1.) + .01, vec2(5.)); fw /= fw.x + fw.y; float gul = texture(tN, vec2(p.y/43., vP.y/310.)).b*fw.x + texture(tN, vec2(p.x/43. + .5, vP.y/310.)).b*fw.y, gu2 = texture(tN, vec2(p.y/27. + gul*.2, vP.y/240.)).r*fw.x + texture(tN, vec2(p.x/27. + gul*.2, vP.y/240.)).r*fw.y; sr = mix(sr, uRock, mix(.30, .12, uKeep))*(.30 + mix(.5, k1.r, nd)*.72 + k2.r*.66)*(.74 + smoothstep(.28, .72, gul)*.30 + smoothstep(.25, .75, gu2)*.12)*(.66 + dr3.r*.62); base = mix(base, sr, scree*.88); dn = mix(dn, (k1.gb - .5)*1.25*nd + (k2.gb - .5)*.95*md, scree*.88); }
+    if(rv > .04){ vec3 k1 = TX(p/2.9, 3.), k2 = TR(p/13., 3.); float q = smoothstep(.08, .42, rv)*smoothstep(.34, .12, 1. - n.y); base = mix(base, mix(uRock*1.15, sa, .4)*(.35 + mix(.5, k1.r, nd)*.75 + k2.r*.6), q*.9); dn = mix(dn, (k1.gb - .5)*1.3*nd + (k2.gb - .5)*.8*md, q*.8); rockW *= 1. - q; }
     base = mix(base, rock, rockW); dn *= 1. - rockW;
     if(false){ float t = smoothstep(.25, .7, M.g); vec3 rd = uRoad*(.8 + ds.r*.4); base = mix(base, rd, t); dn *= 1. - t*.7; }
-    float wet = (e0 > 0. && uSea > .5) ? smoothstep(1.5, .15, vH) : 0.; wet = max(wet, smoothstep(.02, .5, M.r)*.8); base *= 1. - wet*.55; base = mix(base, vec3(.78, .84, .9)*(.86 + dg2.r*.2), snow*(1. - rockW*.45));
+    float wet = (e0 > 0. && uSea > .5) ? smoothstep(1.5, .15, vH) : 0.; wet = max(wet, max(smoothstep(.02, .5, M.r)*.8, smoothstep(.22, .48, rv)*.85)); base *= 1. - wet*.55; base = mix(base, vec3(.78, .84, .9)*(.86 + dg2.r*.2), snow*(1. - rockW*.45));
     float win = 0.;
     if(uWin > .01){
       float drift = texture(tN, p/74.).r, drift2 = texture(tN, p/13.).r; float dny = 1./sqrt(1. + dot(dn, dn)*1.6);
@@ -351,3 +356,35 @@ void main(){
   c = 1. - (1. - c)*(1. - texture(g, q).rgb*.34);
   #endif
   float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1.05); c = mix(c, c*c*(3. - 2.*c), .16); vec2 v = q - .5; c *= 1. - dot(v, v)*.34; c += (fract(sin(dot(gl_FragCoord.xy + uSeed, vec2(12.9898, 78.233)))*43758.5453) - .5)*.008; o = vec4(c, 1.); }`;
+
+// rivers: a sheet of water laid along the stream, with rapids where it falls and a wake round the jeep
+GL.riverV = GL.common + `in vec4 ra; in vec3 rf; out vec3 vP; out vec4 vR; out vec3 vF;
+void main(){ vP = position; vR = ra; vF = rf; vec3 e = uCam - position; float d = length(e); gl_Position = PV(position + e/d*min(d*.013, 9.)); }`;
+GL.riverF = GL.common + GL.water + `
+in vec3 vP; in vec4 vR; in vec3 vF; out vec4 o; uniform vec3 uBed; uniform vec4 uJp; uniform vec2 uJq; uniform float uMilk;
+void main(){
+  vec2 fl = normalize(vF.xy), p = vP.xz; float dist = length(uCam - vP), st = vR.z, hw = vF.z, nr = exp(-dist/90.), sp = 1. + st*3.;
+  float d = vR.y + (texture(tN, p/5.3).r - .5)*.20, a = smoothstep(.0, .12, d)*smoothstep(1., .80, abs(vR.x) + (texture(tN, p/11.).b - .5)*.16); if(a < .012) discard;
+  float sh = cloudShade(p + uSun.xz/max(uSun.y, .12)*900.); if(dist < uShD) sh *= sunSh(vP, vec3(0., 1., 0.));
+  vec2 k = vec2(vR.w, vR.x*hw); gK = k; gUp = 4.; float dp = mix(d*1.1, d*4.5 + .4, uMilk);
+  vec3 c = waterCol(vP, dp, fl, 2., uBed*1.5, sh);
+  float n1 = texture(tN, vec2(k.x*.012 - uT*.040*sp, k.y*.075)).b, n2 = texture(tN, vec2(k.x*.045 - uT*.105*sp, k.y*.21 + .3)).b, n3 = texture(tN, vec2(k.x*.16 - uT*.26*sp, k.y*.55)).r, fr = n1*.45 + n2*.35 + n3*.20*nr + .10*(1. - nr);
+  c *= mix(1., .62 + .76*smoothstep(.30, .70, n1*.5 + n2*.35 + n3*.15), .35 + .45*uMilk); // currents and boils
+  float sh0 = smoothstep(.32, .06, d), fo = smoothstep(.66 - uMilk*.055 - st*.85 - sh0*.09, .90 - st*.75, fr + sh0*.10)*(.30 + min(st*2.4, .65));
+  // round the wheels and downstream of the jeep
+  if(uJq.x > .1){ vec2 e = p - uJp.xy; float f = e.x*uJp.z - e.y*uJp.w, r = e.x*uJp.w + e.y*uJp.z; vec2 q = abs(vec2(r, f + .1)) - vec2(.92, 2.2); float bd = length(max(q, 0.)), tb = -f - 1.9, tw = .95 + tb*.17, n = texture(tN, p/1.7 - fl*uT*.35).r, m = texture(tN, p/.62 - fl*uT*.7).b;
+    float w = smoothstep(1.25, .05, bd)*(.55 + .7*smoothstep(-1., 2.6, f)) + smoothstep(0., .8, tb)*smoothstep(11., .5, tb)*smoothstep(tw + .7, tw - .3, abs(r))*(.22 + .55*smoothstep(tw - 1.0, tw, abs(r))); fo = max(fo, sat(w*uJq.x*(.18 + 1.15*smoothstep(.36, .70, n*.55 + m*.45)))*.88); }
+  c = mix(c, vec3(.80, .86, .89)*(uAmb*1.02 + uSunC*.50*max(uSun.y, .1)*sh), sat(fo));
+  o = vec4(finish(haze(c, vP)), a*sat(mix(.66, .95, max(uMilk, 1. - exp(-d*2.6))) + fo*.5));
+}`;
+// a tall fall spreading over ledges
+GL.veilF = GL.common + `in vec3 vP; in vec4 vR; in vec3 vF; out vec4 o; uniform float uGo;
+void main(){
+  float st = vR.z, x = vR.x*vF.z, dist = length(uCam - vP), sp = .55 + st*.9, fall = smoothstep(.18, .75, st);
+  float led = vP.y/11.5 + texture(tN, vec2(x*.018, .31)).r*.9, lf = fract(led), t = uT*sp;
+  float a = texture(tN, vec2(x*.031 + .3, vR.w*.010 - t*.12)).b, b = texture(tN, vec2(x*.11 + .7, vR.w*.024 - t*.21)).b, c0 = texture(tN, vec2(x*.37, vR.w*.050 - t*.36)).b, h = texture(tN, vec2(x*1.1, vR.w*.11 - t*.7)).r;
+  float s = a*.32 + b*.32 + c0*.22 + h*.14, e = smoothstep(1., .80, abs(vR.x) + (b - .5)*.22), lip = smoothstep(.0, .10, lf)*smoothstep(.34, .10, lf);
+  float al = mix(smoothstep(.40, .62, s)*.55 + .35, smoothstep(.27, .50, s + lip*.16), fall)*e;
+  float sh = cloudShade(vP.xz); vec3 col = mix(vec3(.26, .34, .37), vec3(.84, .88, .90), smoothstep(.36, .60, s + lip*.14 - (1. - fall)*.10)); col *= mix(1., .80 + .42*lip, fall);
+  o = vec4(finish(haze(col*(uAmb*.95 + uSunC*sh*(.14 + .26*max(uSun.y, 0.))), vP)), al*.97);
+}`;
