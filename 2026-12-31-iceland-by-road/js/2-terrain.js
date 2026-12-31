@@ -69,7 +69,7 @@ class Terrain {
     const d = this.data, S = this.site, T = this.tex, v3 = a => new THREE.Vector3(...a); this.f2 = await decode(d.l2); this.f1 = refine(await decode(d.l1)); await step(.42); this.rivers = d.rivers || []; this.near = d.near;
     if(d.l0){ const f0 = refine(await decode(d.l0)); roughen(f0, S, this.rivers); if(S.sculpt) S.sculpt(f0); this.f0 = f0; } else this.f0 = {n: 2, size: 1, ox: 1e6, oz: 1e6, h: new Float32Array(4)};
     { const im = T.lake.image, c = document.createElement('canvas'); c.width = c.height = this.lw = im.width; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0); const q = x.getImageData(0, 0, im.width, im.width).data; this.lakeA = new Uint8Array(im.width*im.width); for(let i = 0; i < this.lakeA.length; i++) this.lakeA[i] = q[i*4]; }
-    this.road = new Road(d.road, S, this); this.road.bake(this.f1, 7, 34); if(d.l0) this.road.bake(this.f0, 3, 15); await step(.56);
+    this.road = new Road(d.road, S, this); this.cliffs(); this.road.bake(this.f1, 7, 34); if(d.l0) this.road.bake(this.f0, 3, 15); await step(.56);
     const FT = f => { const t = new THREE.DataTexture(f.h, f.n, f.n, THREE.RedFormat, THREE.FloatType); t.needsUpdate = true; return t; };
     const RT = f => { const t = new THREE.DataTexture(new Uint8Array(f.n*f.n*4), f.n, f.n, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; return t; };
     const V = f => new THREE.Vector4(f.ox, f.oz, f.size, f.n), half = THREE.DataUtils.toHalfFloat, m = 512, hf = new Uint16Array(m*m); for(let y = 0; y < m; y++) for(let x = 0; x < m; x++) hf[y*m + x] = half(this.base((x + .5)/m*16000 - 8000, (y + .5)/m*16000 - 8000));
@@ -78,19 +78,27 @@ class Terrain {
     const one = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); one.needsUpdate = true; this.hum = S.hum ?? .8;
     this.shadeTex = [RT(this.f0), RT(this.f1), RT(this.f2)];
     this.uniforms = Object.assign({}, this.U, {h0: {value: FT(this.f0)}, h1: {value: FT(this.f1)}, h2: {value: FT(this.f2)}, L0: {value: V(this.f0)}, L1: {value: V(this.f1)}, L2: {value: V(this.f2)}, uN: {value: 32}, uR0: {value: 150}, rW: {value: rW}, uW: {value: new THREE.Vector4(1e6, 1e6, this.WS, this.road.hw)}, tD: {value: HT(nh, NT, THREE.RedFormat, 1)}, uHum: {value: this.hum}, lakeT: {value: T.lake},
-      n0: {value: this.shadeTex[0]}, n1: {value: this.shadeTex[1]}, n2: {value: this.shadeTex[2]}, near: {value: T.near}, wide: {value: T.wide}, mask: {value: T.mask || one}, flowT: {value: T.flow || one}, tG: {value: T.grass}, tR: {value: T.rock}, tS: {value: T.sand}, tW: {value: T.water}, hR: {value: HT(hf, m, THREE.RedFormat)},
+      n0: {value: this.shadeTex[0]}, n1: {value: this.shadeTex[1]}, n2: {value: this.shadeTex[2]}, near: {value: T.near}, wide: {value: T.wide}, mask: {value: T.mask || one}, flowT: {value: T.flow || one}, tM: {value: T.stack}, tR: {value: T.rock}, tW: {value: T.water}, hR: {value: HT(hf, m, THREE.RedFormat)},
       uRock: {value: v3(S.rock)}, uRoad: {value: v3([.1, .1, .1])}, uDeep: {value: v3(S.deep)}, uShal: {value: v3(S.shallow)}, uMoss: {value: S.moss ?? .5}, uStrata: {value: S.strata ?? .4}, uSandC: {value: v3(S.sand || [.05, .048, .046])}, uSandK: {value: S.sandK || 0}, uCalm: {value: v3(S.calm || [0, 0, 0])}, uChop: {value: S.chop ?? 1}, uSnow: {value: 1}, uRef: {value: 1}, uSea: {value: S.sea ? 1 : 0}, uWetS: {value: S.wet || 0}});
     this.mat = new THREE.ShaderMaterial({glslVersion: THREE.GLSL3, uniforms: this.uniforms, vertexShader: GL.terrainV, fragmentShader: GL.terrainF});
     this.setGrid(32); await step(.72);
   }
+  // waterfalls beside the road: a shelf of higher land with a steep front edge, joined to the hill behind it
+  cliffs(){ const R = this.road, f = this.f1, px = this.cp = f.size/f.n; for(const c of this.site.foss || []){ let [x, z] = c.at, b = 0, m = 1e18; for(let i = 0; i < R.n; i++){ const q = (R.x[i] - x)**2 + (R.z[i] - z)**2; if(q < m){ m = q; b = i; } } const l = Math.sqrt(m), d = [(R.x[b] - x)/l, (R.z[b] - z)/l], sd = [-d[1], d[0]], W = c.w*4.6; if(l < 62){ x -= d[0]*(62 - l); z -= d[1]*(62 - l); c.at = [x, z]; }
+      c.d = d; c.sd = sd; c.W = W; c.edge = u => -Math.min(1.6, (u/(W*.9))**2)*11 + tile(noiseA, u*1.7 + c.h*9, 3)*7; const n = f.n, cx = (x - f.ox)/f.size*n + n/2, cz = (z - f.oz)/f.size*n + n/2, r = Math.ceil(300/px);
+      for(let j = Math.max(1, cz - r | 0); j < Math.min(n - 1, cz + r); j++) for(let i = Math.max(1, cx - r | 0); i < Math.min(n - 1, cx + r); i++){ const wx = f.ox + ((i + .5)/n - .5)*f.size, wz = f.oz + ((j + .5)/n - .5)*f.size, t = -((wx - x)*d[0] + (wz - z)*d[1]), u = (wx - x)*sd[0] + (wz - z)*sd[1], e = c.edge(u), side = 1 - smooth(W*.45, W*1.9, Math.abs(u)); if(side <= 0 || t < e - 30 || t > 280) continue; let q = 1e18; for(let k = 0; k < R.n; k += 2){ const g = (R.x[k] - wx)**2 + (R.z[k] - wz)**2; if(g < q) q = g; } f.h[j*n + i] += (c.h*smooth(e, e + px, t)*(1 - smooth(60, 260, t))*side - 2.2*Math.exp(-(((t - e + 9)/10)**2) - (u/(W*.4))**2))*smooth(20, 46, Math.sqrt(q)); } } }
   // a fine strip of road heights that follows the car
   window(cx, cz){
-    const w = this.uniforms.uW.value; if(Math.hypot(cx - w.x, cz - w.y) < 170) return; const N = this.WN, px = this.WS/N; w.x = Math.round(cx/px)*px; w.y = Math.round(cz/px)*px; const A = this.win, half = THREE.DataUtils.toHalfFloat, R = this.road, x0 = w.x - this.WS/2, z0 = w.y - this.WS/2, D = this._d || (this._d = new Float32Array(N*N).fill(60)), H = this._h || (this._h = new Float32Array(N*N));
-    for(const k of this.touched){ D[k] = 60; A[k*2] = this.h60; A[k*2 + 1] = 0; } const T = this.touched = []; const rad = 22, rc = Math.ceil(rad/px);
-    for(let i = 0; i < R.n - 1; i++){ const ax = R.x[i], az = R.z[i]; if(ax < x0 - rad || az < z0 - rad || ax > x0 + this.WS + rad || az > z0 + this.WS + rad || R.isBridge(i*4 + 2)) continue; const dx = R.x[i + 1] - ax, dz = R.z[i + 1] - az, l2 = dx*dx + dz*dz, cu = (ax + dx/2 - x0)/px - .5 | 0, cv = (az + dz/2 - z0)/px - .5 | 0;
-      for(let v = Math.max(0, cv - rc); v <= Math.min(N - 1, cv + rc); v++) for(let u = Math.max(0, cu - rc); u <= Math.min(N - 1, cu + rc); u++){ const x = x0 + (u + .5)*px, z = z0 + (v + .5)*px, t = clamp(((x - ax)*dx + (z - az)*dz)/l2, 0, 1), ex = x - ax - dx*t, ez = z - az - dz*t, d = Math.sqrt(ex*ex + ez*ez), k = v*N + u; if(d < D[k]){ if(D[k] === 60) T.push(k); D[k] = d; H[k] = R.y[i] + (R.y[i + 1] - R.y[i])*t; } } }
-    for(const k of T){ const u = k % N, v = (k/N) | 0; A[k*2] = half(D[k]); A[k*2 + 1] = half(H[k] - this.base(x0 + (u + .5)*px, z0 + (v + .5)*px)); } this.uniforms.rW.value.needsUpdate = true;
+    const w = this.uniforms.uW.value, far = Math.hypot(cx - w.x, cz - w.y); if(far > 300){ this.job = null; const g = this.strip(cx, cz); let r; do r = g.next(); while(!r.done); this.fit(r.value); return; }
+    if(!this.job && far > 80) this.job = this.strip(cx, cz); if(this.job){ const t = performance.now(); let r; do r = this.job.next(); while(!r.done && performance.now() - t < .8); if(r.done){ this.job = null; this.fit(r.value); } }
   }
+  *strip(cx, cz){
+    const N = this.WN, px = this.WS/N, X = Math.round(cx/px)*px, Z = Math.round(cz/px)*px, half = THREE.DataUtils.toHalfFloat, R = this.road, x0 = X - this.WS/2, z0 = Z - this.WS/2, D = new Float32Array(N*N).fill(60), H = new Float32Array(N*N), T = [], rad = 22, rc = Math.ceil(rad/px);
+    for(let i = 0, q = 0; i < R.n - 1; i++){ const ax = R.x[i], az = R.z[i]; if(ax < x0 - rad || az < z0 - rad || ax > x0 + this.WS + rad || az > z0 + this.WS + rad || R.isBridge(i*4 + 2)) continue; if(++q % 6 === 0) yield; const dx = R.x[i + 1] - ax, dz = R.z[i + 1] - az, l2 = dx*dx + dz*dz, cu = (ax + dx/2 - x0)/px - .5 | 0, cv = (az + dz/2 - z0)/px - .5 | 0;
+      for(let v = Math.max(0, cv - rc); v <= Math.min(N - 1, cv + rc); v++) for(let u = Math.max(0, cu - rc); u <= Math.min(N - 1, cu + rc); u++){ const x = x0 + (u + .5)*px, z = z0 + (v + .5)*px, t = clamp(((x - ax)*dx + (z - az)*dz)/l2, 0, 1), ex = x - ax - dx*t, ez = z - az - dz*t, d = Math.sqrt(ex*ex + ez*ez), k = v*N + u; if(d < D[k]){ if(D[k] === 60) T.push(k); D[k] = d; H[k] = R.y[i] + (R.y[i + 1] - R.y[i])*t; } } }
+    const V = new Uint16Array(T.length*2); for(let j = 0; j < T.length; j++){ if(j % 700 === 699) yield; const k = T[j], u = k % N, v = (k/N) | 0; V[j*2] = half(D[k]); V[j*2 + 1] = half(H[k] - this.base(x0 + (u + .5)*px, z0 + (v + .5)*px)); } return {X, Z, T, V};
+  }
+  fit(r){ const A = this.win, w = this.uniforms.uW.value; for(const k of this.touched){ A[k*2] = this.h60; A[k*2 + 1] = 0; } for(let j = 0; j < r.T.length; j++){ const k = r.T[j]; A[k*2] = r.V[j*2]; A[k*2 + 1] = r.V[j*2 + 1]; } this.touched = r.T; w.x = r.X; w.y = r.Z; this.uniforms.rW.value.needsUpdate = true; }
   setGrid(N){
     const g = new THREE.InstancedBufferGeometry(), P = [], I = []; for(let y = 0; y <= N; y++) for(let x = 0; x <= N; x++) P.push(x/N, y/N, 0); for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){ const a = y*(N + 1) + x, b = a + 1, c = a + N + 1, d = c + 1; if((x + y) & 1) I.push(a, c, b, b, c, d); else I.push(a, c, d, a, d, b); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); this.inst = new THREE.InstancedBufferAttribute(new Float32Array(4*700), 4); this.inst.setUsage(THREE.DynamicDrawUsage); g.setAttribute('inst', this.inst); g.instanceCount = 0;
@@ -99,18 +107,20 @@ class Terrain {
   relight(sun){ const a = shadeGrid(this.f2, sun, null, 30), b = shadeGrid(this.f1, sun, this.f2, 6), c = this.f0.n > 2 ? shadeGrid(this.f0, sun, this.f1, 1.6) : new Uint8Array(16).fill(128); this.road.light(this); [c, b, a].forEach((D, i) => { this.shadeTex[i].image.data = D; this.shadeTex[i].needsUpdate = true; }); }
   base(x, z){ const e0 = edgeW(this.f0, x, z); if(e0 >= 1) return bilin(this.f0, x, z); const e1 = edgeW(this.f1, x, z); let h = 0; if(e1 < 1) h = bilin(this.f2, x, z); if(e1 > 0) h = lerp(h, bilin(this.f1, x, z), e1); if(e0 > 0) h = lerp(h, bilin(this.f0, x, z), e0); return h; }
   lake(x, z){ const n = this.lw, u = ((x - this.near[0])/this.near[2] + .5)*n | 0, v = ((z - this.near[1])/this.near[2] + .5)*n | 0; return u < 0 || v < 0 || u >= n || v >= n ? 0 : this.lakeA[v*n + u]/255; }
-  height(x, z){ let h = this.base(x, z); const e0 = edgeW(this.f0, x, z), r = this.road.near(x, z), hw = this.road.hw, w = r ? 1 - smooth(hw + 2.5, hw + 15, r.a) : 0; const b = (tile(noiseA, x/70*NT, z/70*NT)*2.2 + tile(noiseA, x/19*NT, z/19*NT)*.75)*this.hum*(1 - e0)*smooth(1.2, 5, h)*(1 - this.lake(x, z)); return r ? lerp(h + b, r.h, w) - .34*(1 - smooth(hw + 1, hw + 3.4, r.a)) : h + b; }
+  height(x, z){ let h = this.base(x, z); const e0 = edgeW(this.f0, x, z), r = this.road.near(x, z), hw = this.road.hw, w = r ? 1 - smooth(hw + 5, hw + 17, r.a) : 0; const b = (tile(noiseA, x/70*NT, z/70*NT)*2.2 + tile(noiseA, x/19*NT, z/19*NT)*.75)*this.hum*(1 - e0)*smooth(1.2, 5, h)*(1 - this.lake(x, z)); return r ? lerp(h + b, r.h - .34 - clamp(r.a - hw - .6, 0, 4.2)*.24, w) : h + b; }
   surface(x, z){ return Math.max(this.height(x, z), 0); }
   normal(x, z, e = 3){ const a = this.height(x - e, z) - this.height(x + e, z), b = this.height(x, z - e) - this.height(x, z + e), l = 1/Math.hypot(a, 2*e, b); return [a*l, 2*e*l, b*l]; }
   lit(x, z, y){ const f = edgeW(this.f0, x, z) > .5 ? this.f0 : this.f1, q = this._q || (this._q = {}); q.n = f.n; q.size = f.size; q.ox = f.ox; q.oz = f.oz; q.h = f.top; return 1 - smooth(0, 3, bilin(q, x, z) - y); }
   update(cam, fr){
-    const A = this.inst.array, R0 = this.uniforms.uR0.value, cx = cam.position.x, cz = cam.position.z, sp = this._s || (this._s = new THREE.Sphere()); let k = 0; const self = this;
+    const A = this.inst.array, R0 = this.uniforms.uR0.value, cx = cam.position.x, cz = cam.position.z, sp = this._s || (this._s = new THREE.Sphere()); let k = 0; const self = this, L = this._l || (this._l = []);
     (function go(x, z, s, l){
       const dx = Math.max(x - cx, 0, cx - x - s), dz = Math.max(z - cz, 0, cz - z - s), d = Math.hypot(dx, dz);
       if(s < 9000){ const y = self.surface(x + s/2, z + s/2); sp.center.set(x + s/2, y, z + s/2); sp.radius = s*.75 + Math.min(760, s*.6 + 40); if(!fr.intersectsSphere(sp)) return; }
       if(l > 0 && d < R0*Math.pow(2, l - 1)){ const q = s/2; go(x, z, q, l - 1); go(x + q, z, q, l - 1); go(x, z + q, q, l - 1); go(x + q, z + q, q, l - 1); return; }
-      if(k < 700){ A[k*4] = x; A[k*4 + 1] = z; A[k*4 + 2] = s; A[k*4 + 3] = l; k++; }
+      if(k < 700){ const q = L[k] || (L[k] = [0, 0, 0, 0, 0]); q[0] = d; q[1] = x; q[2] = z; q[3] = s; q[4] = l; k++; }
     })(-32768, -32768, 65536, 10);
+    // nearest first, so that hills hide what is behind them before it is drawn
+    const O = this._o || (this._o = []); O.length = k; for(let i = 0; i < k; i++) O[i] = L[i]; O.sort((a, b) => a[0] - b[0]); for(let i = 0; i < k; i++){ const q = O[i]; A[i*4] = q[1]; A[i*4 + 1] = q[2]; A[i*4 + 2] = q[3]; A[i*4 + 3] = q[4]; }
     this.mesh.geometry.instanceCount = k; this.inst.needsUpdate = true; this.count = k;
   }
   dispose(){ this.mesh.geometry.dispose(); this.mat.dispose(); ['h0', 'h1', 'h2', 'hR', 'n0', 'n1', 'n2', 'near', 'wide', 'mask', 'flowT', 'lakeT', 'rW', 'tD'].forEach(k => this.uniforms[k].value.dispose()); }

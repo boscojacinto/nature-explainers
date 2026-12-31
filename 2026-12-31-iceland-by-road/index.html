@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Iceland by road</title>
+<title>Iceland road trip</title>
 <!-- explainer-meta -->
 <meta name="description" content="Drive seven real Icelandic roads in 3D, from the snowy Fjarðarheiði pass to the red sand of Rauðasandur, built from real road lines, elevation data and satellite colour.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Iceland by road">
+<meta property="og:title" content="Iceland road trip">
 <meta property="og:description" content="Drive seven real Icelandic roads in 3D, from the snowy Fjarðarheiði pass to the red sand of Rauðasandur, built from real road lines, elevation data and satellite colour.">
 <meta property="og:url" content="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/">
 <meta property="og:image" content="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/preview.png">
 <meta property="og:image:type" content="image/png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Iceland by road">
+<meta name="twitter:title" content="Iceland road trip">
 <meta name="twitter:description" content="Drive seven real Icelandic roads in 3D, from the snowy Fjarðarheiði pass to the red sand of Rauðasandur, built from real road lines, elevation data and satellite colour.">
 <meta name="twitter:image" content="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/preview.png">
 <link rel="canonical" href="https://boscojacinto.github.io/nature-explainers/2026-12-31-iceland-by-road/">
@@ -24,7 +24,7 @@ h1,h2,p,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;colo
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 .btn{min-height:52px;padding:4px 20px 0;border-radius:8px;font-weight:800;font-size:17px;background:#dbe6ee;color:var(--ink)}.btn.go{background:var(--post)}.btn:active{transform:translateY(1px)}
 .num{display:inline-grid;place-items:center;min-width:38px;height:28px;padding:3px 8px 0;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink);font:900 17px/1 Overpass,sans-serif;font-style:normal}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#view{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
 <body data-screen="home">
@@ -40,11 +40,11 @@ h1,h2,p,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;colo
 @media(min-width:900px){#hero{height:62vh}#hero h1{left:max(20px,calc(50vw - 570px))}#roads{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}#chart{max-width:640px}}
 </style>
 <main id="home" class="scr" data-on="home">
-  <div id="hero"><h1>Iceland by road</h1></div>
+  <div id="hero"><h1>Iceland road trip</h1></div>
   <div id="wrap"><p id="lead">Seven real roads, laid over the real land around them. Take the wheel of an electric super jeep, stop where the blue signs tell you to, and watch for sheep.</p>
   <ul id="roads"></ul>
   <div id="chart"><img src="data/iceland.webp" alt="Relief map of Iceland with the seven roads marked by number"><div id="pins"></div></div>
-  <p id="credits">Road lines: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, routed with OSRM. Heights: Copernicus through <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>, plus ArcticDEM near Kirkjufell, Vík and Jökulsárlón. Colour: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017). Road widths, bends, signs, buildings, waterfalls, traffic and animals are modelled by hand and approximate. Before a real trip, check <a href="https://umferdin.is/en">umferdin.is</a> for road conditions.</p></div>
+  <p id="credits">Road lines: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, routed with OSRM. Heights: Copernicus through <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>, plus ArcticDEM near Kirkjufell, Vík and Jökulsárlón. Colour: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017). Skies and close-up ground: photographs from <a href="https://polyhaven.com">Poly Haven</a> (CC0). Road widths, bends, signs, buildings, waterfalls, traffic and animals are modelled by hand and approximate. Before a real trip, check <a href="https://umferdin.is/en">umferdin.is</a> for road conditions.</p></div>
 </main>
 
 <style>
@@ -64,9 +64,10 @@ h1,h2,p,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;colo
 </style>
 <section id="brief" class="sheet scr" data-on="brief" hidden><div class="body">
   <div id="bhead"><span class="num" id="bnum"></span><h2 id="bname"></h2></div><p id="bwhere"></p><p id="bline"></p><p id="btip"></p><div id="bprof"></div><p id="bstops"></p>
-  <p class="lab">How to drive it</p><div class="seg" id="mode" role="group" aria-label="Mode"><button data-k="trip">Road trip</button><button data-k="rally">Rally</button></div><p class="sub" id="modenote"></p>
+  <p class="lab">How to drive it</p><div class="seg" id="mode" role="group" aria-label="How to drive it"><button data-k="auto">Autopilot</button><button data-k="manual">Manual</button></div><p class="sub" id="modenote"></p>
   <p class="lab">Light and weather</p><div class="seg" id="light" role="group" aria-label="Light and weather"></div>
-  <p class="lab">Driving help</p><div class="seg" id="help" role="group" aria-label="Driving help"><button>On</button><button>Off</button></div><p class="sub" id="helpnote"></p>
+  <p class="lab">Camera</p><p class="sub">You start with a drone view behind the jeep. Pinch to zoom, from high above right down to the bonnet. Drag the view to look around.</p>
+  <p class="lab">Picture</p><div class="seg" id="pic" role="group" aria-label="Picture"><button data-k="auto">Automatic</button><button data-k="sharp">Sharpest</button><button data-k="smooth">Smoothest</button></div><p class="sub" id="picnote"></p>
   <p class="lab">Paint</p><div id="paint" role="group" aria-label="Paint"></div>
 </div><div class="foot"><button class="btn" id="watch">Watch film</button><button class="btn go" id="go">Drive</button></div></section>
 <nav id="btop" class="scr" data-on="brief" hidden><button class="chip" id="bback">All roads</button></nav>
@@ -85,13 +86,14 @@ h1,h2,p,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;colo
 #dp{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:16px;right:16px;height:30px}#dp svg{width:100%;height:30px;display:block;opacity:.85}#dp i{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--post)}
 #coach{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 96px);translate:-50% 0;width:max-content;max-width:min(88vw,480px);padding:9px 16px 6px;border-radius:8px;background:rgba(15,42,58,.86);font-weight:800;font-size:17px;line-height:1.25;text-align:center;text-shadow:none}#coach:empty{display:none}#coach.good{background:#1d7a4c}#coach.bad{background:#b3261e}#coach.photo{background:#1b56b3}#coach.road{background:#ffcf1a;color:#111}
 #gauge{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 158px);translate:-50% 0;display:flex;align-items:center;gap:10px}#spd{font-weight:900;font-size:62px;line-height:.8;letter-spacing:-.04em;font-variant-numeric:tabular-nums;padding-top:9px;min-width:1.9ch;text-align:right}#gauge small{font-weight:600;font-size:14px;align-self:end}#lim{width:44px;height:44px;border-radius:50%;border:5px solid #c8201a;background:#ffd84a;color:#111;font-weight:900;font-size:17px;display:grid;place-items:center;padding-top:3px;text-shadow:none}#lim.hot{animation:p .5s infinite alternate}@keyframes p{to{transform:scale(1.18)}}
-#side{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 156px);display:grid;gap:10px}#bphoto.live{background:#1b56b3;box-shadow:0 0 0 3px #fff;animation:p .6s infinite alternate}.rally #bphoto{display:none}#bsnd[data-k="0"]{opacity:.55}
-#wheel{position:absolute;left:0;bottom:0;width:52%;height:calc(max(18px,env(safe-area-inset-bottom)) + 210px);touch-action:none}#wheel .pad{position:absolute;left:20px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 26px);width:168px;height:76px;border-radius:38px;background:rgba(15,42,58,.36);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}#wheel .pad::before{content:'';position:absolute;left:50%;top:16px;bottom:16px;width:2px;margin-left:-1px;background:rgba(255,255,255,.4)}#wheel i{position:absolute;left:52px;top:6px;width:64px;height:64px;border-radius:50%;background:var(--snow);box-shadow:0 3px 12px rgba(0,0,0,.4)}#wheel.on i{background:var(--post)}#wheel small{position:absolute;left:20px;width:168px;text-align:center;bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;font-weight:600}
+#side{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 166px);display:grid;gap:10px}#bphoto.live{background:#1b56b3;box-shadow:0 0 0 3px #fff;animation:p .6s infinite alternate}#bsnd[data-k="0"]{opacity:.55}
+#wheel{position:absolute;left:0;bottom:0;width:52%;height:calc(max(18px,env(safe-area-inset-bottom)) + 150px);touch-action:none}#wheel .pad{position:absolute;left:20px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 26px);width:168px;height:76px;border-radius:38px;background:rgba(15,42,58,.36);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}#wheel .pad::before{content:'';position:absolute;left:50%;top:16px;bottom:16px;width:2px;margin-left:-1px;background:rgba(255,255,255,.4)}#wheel i{position:absolute;left:52px;top:6px;width:64px;height:64px;border-radius:50%;background:var(--snow);box-shadow:0 3px 12px rgba(0,0,0,.4)}#wheel.on i{background:var(--post)}#wheel small{position:absolute;left:20px;width:168px;text-align:center;bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;font-weight:600}
 #pedals{position:absolute;right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 8px);display:flex;gap:12px;align-items:end}#pedals button{width:74px;border-radius:14px;background:rgba(15,42,58,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);color:#fff;font-weight:800;font-size:16px;touch-action:none;-webkit-touch-callout:none}#brake{height:88px}#gas{height:124px}#pedals .on{background:var(--post);color:#111;text-shadow:none}
 #flash{position:absolute;left:50%;top:50%;width:200px;height:250px;margin:-125px -100px;background-size:cover;border:9px solid #fff;border-bottom-width:30px;box-shadow:0 10px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none}#flash.go{animation:f 1.7s ease-out}@keyframes f{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:rotate(-3deg)}70%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:translateY(-40px) rotate(-5deg) scale(.8)}}
-#pause{position:absolute;inset:0;display:grid;place-content:center;gap:12px;padding:24px;background:rgba(15,42,58,.86);pointer-events:auto;text-align:center;text-shadow:none;z-index:5}#pause h2{font-weight:900;font-size:40px;line-height:1}#pause p{max-width:30em}#pause div{display:grid;gap:10px;margin-top:8px;width:min(280px,80vw);justify-self:center}
+#pause{position:absolute;inset:0;display:grid;place-content:center;gap:12px;padding:24px;background:rgba(15,42,58,.86);pointer-events:auto;text-align:center;text-shadow:none;z-index:5}#pause h2{font-weight:900;font-size:40px;line-height:1}#pause p{max-width:30em}#pause div{display:grid;gap:10px;margin-top:8px;width:min(280px,80vw);justify-self:center}#pause .lab{margin:0}#pause .seg{display:flex;width:auto;margin:-4px 0 8px;justify-self:stretch}#pause .seg button{color:var(--ink)}#pause .seg [aria-pressed=true]{color:#fff;box-shadow:inset 0 0 0 2px #fff}@media(max-height:480px){#pause{align-content:safe center;gap:6px;padding:12px 20px;overflow:auto}#pause h2{font-size:28px}#pause p{font-size:14px;max-width:46em}#pause div{grid-template-columns:repeat(3,1fr);width:min(560px,88vw)}#pause .lab,#pause .seg{grid-column:1/-1}#pause .btn{padding-left:8px;padding-right:8px}}
 @media(min-width:900px){#coach{font-size:20px}#gauge{left:36px;translate:0 0;bottom:34px}#spd{font-size:84px}#dp{left:auto;width:340px;top:20px;right:20px}#htop{right:380px}#side{top:84px}}
-@media(max-height:480px) and (orientation:landscape){#gauge{bottom:14px}#spd{font-size:50px}#dp{left:auto;width:30vw;top:16px;right:16px}#htop{right:34vw}#coach{top:64px;font-size:15px}#side{top:62px;right:10px;grid-template-columns:auto auto;gap:8px}#gas{height:104px}#brake{height:80px}}
+#drv{position:absolute;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 166px);display:flex;padding:3px;border-radius:23px;background:rgba(15,42,58,.66)}#drv button{min-height:44px;padding:3px 13px 0;border-radius:20px;color:#fff;font-weight:800;font-size:14px;text-shadow:none}#drv [aria-pressed=true]{background:var(--post);color:var(--ink)}.auto #brake,.auto #breset{display:none}
+@media(max-height:480px) and (orientation:landscape){#gauge{bottom:14px}#drv{top:62px}#wheel{height:calc(max(18px,env(safe-area-inset-bottom)) + 130px)}#spd{font-size:50px}#dp{left:auto;width:30vw;top:16px;right:16px}#htop{right:34vw}#coach{top:64px;font-size:15px}#side{top:62px;right:10px;grid-template-columns:auto auto;gap:8px}#gas{height:104px}#brake{height:80px}}
 @media(hover:hover) and (pointer:fine){#wheel,#pedals{display:none}}
 </style>
 <section id="hud" class="scr" data-on="drive" hidden>
@@ -100,9 +102,9 @@ h1,h2,p,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;colo
   <div id="htop"><button class="rnd" id="hback" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button><div id="dname"></div><div id="shots" aria-label="Photo stops"></div><div id="clock" hidden></div></div>
   <div id="dp"></div><p id="coach" role="status"></p>
   <div id="gauge"><div id="spd">0</div><small>km/h</small><div id="lim" aria-label="Speed limit">90</div></div>
-  <div id="side"><button class="rnd" id="bphoto" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="rnd" id="bview" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="rnd" id="breset" aria-label="Back onto the road"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button><button class="rnd" id="bsnd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button></div>
-  <div id="flash"></div>
-  <div id="pause" hidden><h2></h2><p></p><div><button class="btn go" id="resume">Keep driving</button><button class="btn" id="again">Start again</button><button class="btn" id="leave">Leave</button></div></div>
+  <div id="side"><button class="rnd" id="bphoto" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="rnd" id="bview" aria-label="Camera back to the start" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></button><button class="rnd" id="breset" aria-label="Back onto the road"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button><button class="rnd" id="bsnd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button></div>
+  <div id="drv" role="group" aria-label="Who drives"><button data-k="auto">Autopilot</button><button data-k="manual">Manual</button></div><div id="flash"></div>
+  <div id="pause" hidden><h2></h2><p></p><p id="pstat"></p><div><button class="btn go" id="resume">Keep driving</button><button class="btn" id="again">Start again</button><button class="btn" id="leave">Leave</button></div></div>
 </section>
 <style>
 #rtitle{font-weight:900;font-size:28px;line-height:1.05;letter-spacing:-.02em}#rbig{font-weight:900;font-size:66px;line-height:.9;letter-spacing:-.03em;margin-top:12px;display:flex;gap:8px;font-variant-numeric:tabular-nums}#rbig i{width:46px;height:46px;background:#cddae4;clip-path:polygon(50% 0,62% 36%,100% 36%,69% 58%,81% 95%,50% 72%,19% 95%,31% 58%,0 36%,38% 36%)}#rbig i.on{background:var(--post)}#rsub{margin-top:8px;color:var(--soft);font-weight:600}
@@ -113,5 +115,5 @@ h1,h2,p,ul,figure{margin:0;padding:0}ul{list-style:none}button{font:inherit;colo
 <section id="result" class="sheet scr" data-on="result" hidden><div class="body"><h2 id="rtitle"></h2><div id="rbig"></div><p id="rsub"></p><ul id="rlist"></ul><div id="rcards"></div></div><div class="foot"><button class="btn go" id="rnext"></button><button class="btn" id="ragain">Drive again</button><button class="btn" id="rback">This road</button></div></section>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="js/1-shaders.js"></script><script src="js/2-terrain.js"></script><script src="js/3-road.js"></script><script src="js/4-routes.js"></script><script src="js/5-world.js"></script><script src="js/6-car.js"></script><script src="js/7-game.js"></script>
+<script src="js/1-shaders.js"></script><script src="js/2-terrain.js"></script><script src="js/3-road.js"></script><script src="js/4-routes.js"></script><script src="js/5-world.js"></script><script src="js/6-car.js"></script><script src="js/8-models.js"></script><script src="js/7-game.js"></script>
 </body></html>
