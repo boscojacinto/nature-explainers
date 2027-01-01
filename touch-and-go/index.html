@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Touch and go asteroid mining</title>
+<meta name="claude:search" content="A photorealistic 3D space game about mining real asteroids. The player picks Bennu, Ryugu, Itokawa or Eros, plans the flight on a fuel map, flies the rendezvous, lands in microgravity, mines with a robotic arm and brings the capsule home through re-entry. Dark, film-like scenes of rubble, spacecraft and Earth. Also: asteroid mining simulator, space mission sim, sample return game.">
+<meta name="description" content="Mine a real asteroid in your browser. Plan the flight on real orbits, land in almost no gravity, drill for ore and bring the capsule home through re-entry.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Touch and go: an asteroid mining game">
+<meta property="og:description" content="Mine a real asteroid in your browser. Plan the flight on real orbits, land in almost no gravity, drill for ore and bring the capsule home through re-entry.">
+<meta property="og:url" content="https://boscojacinto.github.io/nature-explainers/touch-and-go/">
+<meta property="og:image" content="https://boscojacinto.github.io/nature-explainers/touch-and-go/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Touch and go: an asteroid mining game">
+<meta name="twitter:description" content="Mine a real asteroid in your browser. Plan the flight on real orbits, land in almost no gravity, drill for ore and bring the capsule home through re-entry.">
+<meta name="twitter:image" content="https://boscojacinto.github.io/nature-explainers/touch-and-go/preview.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c" aria-label="Mission view"></canvas>
+<div id="load"><h1>Touch and go</h1><p id="lmsg">Loading asteroid shape models…</p><div class="bar"><i id="pbarl" class="o"></i></div></div>
+<h1 id="ttl">Touch<br>and go</h1>
+<header><div><b id="phase"></b><div id="steps" role="img"></div></div><nav><button id="snd" aria-pressed="true">Sound on</button><button id="info">About</button></nav></header>
+<div id="labels" aria-hidden="true"></div>
+<div id="big" role="status"></div>
+<div id="toast" role="status"></div>
+<section id="low"><div id="tele"></div><div id="ctl"></div><div id="panel"></div></section>
+<dialog id="about"><div class="row sp"><h2>What’s real</h2><button class="alt sm" id="aboutx">Close</button></div>
+<p><b>Orbits.</b> Asteroid orbits come from NASA JPL’s Small-Body Database and Horizons. Every point on the fuel map is a solved two-body transfer (Lambert’s problem), without planetary fly-bys. Run on OSIRIS-REx’s actual return dates, it gives a 306 m/s departure burn and entry at 12.7 km/s. The mission flew about 266 m/s and 12.4 km/s.</p>
+<p><b>Asteroids.</b> Bennu, Itokawa and Eros use measured shape models published by NASA. Ryugu is rebuilt from its measured size and spinning-top form. Boulders and ground texture are generated, and landing sites sit near their real positions.</p>
+<p><b>Spacecraft.</b> OSIRIS-REx and Rosetta are NASA’s public 3D models. Hayabusa2, the Philae-class lander and the capsule are modelled from published dimensions. Landing legs, the three-tool arm and a return capsule on every craft are additions for the game. No probe has yet stayed on an asteroid to mine it: OSIRIS-REx touched Bennu for about six seconds.</p>
+<p><b>Re-entry.</b> A point-mass simulation in the standard atmosphere. At OSIRIS-REx’s entry conditions it predicts 34 g and 680 W/cm². NASA planned for 32 g and 720 W/cm².</p>
+<p><b>Simplified.</b> Engine burns are instant on paper, though ion engines really push for months. Time runs faster than life, and the rate is shown where you fly. In the rendezvous, your spacecraft is drawn far larger than life so you can judge its position. Mineral shares follow published analyses, but how they vary across the ground is invented, and so is the score.</p>
+<h3>Sources</h3>
+<ul><li><a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">JPL Small-Body Database</a> and <a href="https://ssd.jpl.nasa.gov/horizons/">Horizons</a></li><li><a href="https://github.com/nasa/NASA-3D-Resources">NASA 3D Resources</a>, shapes and spacecraft</li><li><a href="https://ntrs.nasa.gov/citations/20240000629">NASA, OSIRIS-REx capsule entry analysis</a></li><li><a href="https://arxiv.org/abs/2404.12536">Lauretta and others, Bennu in the laboratory</a></li><li><a href="https://www.hayabusa2.jaxa.jp/en/topics/20190214e_Experiment">JAXA, Hayabusa2 projectile tests</a></li><li><a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, Earth maps (CC BY 4.0)</li></ul>
+<p class="dim">An independent game. Not made or endorsed by NASA, ESA or JAXA.</p></dialog>
+<script type="module" src="js/main.js"></script>
+</body></html>
