@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Schäfler ridge walk</title>
+<meta name="claude:search" content="A first-person 3D walk along the Schäfler ridge in the Swiss Alpstein at sunset. You drag to look around and walk a narrow path past a cable ledge, a notch, a knife edge in cloud and a final viewpoint, with wind, footsteps and heartbeat. Stop to take selfies or fly a drone around your hiker. Golden light, limestone towers, a sea of cloud and a lake far below. Hiking simulator, walking simulator, virtual hike, vertigo experience.">
+<!-- explainer-meta -->
+<meta name="description" content="Walk the Schäfler ridge in the Swiss Alpstein at sunset, in first person. The crest follows real swisstopo heights, with sheer drops, drifting cloud, wind and sound. Stop to take a selfie or fly a drone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Schäfler ridge walk">
+<meta property="og:description" content="Walk the Schäfler ridge in the Swiss Alpstein at sunset, in first person. The crest follows real swisstopo heights, with sheer drops, drifting cloud, wind and sound. Stop to take a selfie or fly a drone.">
+<meta property="og:url" content="https://boscojacinto.github.io/nature-explainers/2027-01-02-schaefler-ridge-walk/">
+<meta property="og:image" content="https://boscojacinto.github.io/nature-explainers/2027-01-02-schaefler-ridge-walk/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Schäfler ridge walk">
+<meta name="twitter:description" content="Walk the Schäfler ridge in the Swiss Alpstein at sunset, in first person. The crest follows real swisstopo heights, with sheer drops, drifting cloud, wind and sound. Stop to take a selfie or fly a drone.">
+<meta name="twitter:image" content="https://boscojacinto.github.io/nature-explainers/2027-01-02-schaefler-ridge-walk/preview.jpg">
+<link rel="canonical" href="https://boscojacinto.github.io/nature-explainers/2027-01-02-schaefler-ridge-walk/">
+<!-- explainer-meta -->
+<!-- Credits: crest heights from swisstopo; hiker built on the MakeHuman base mesh (CC0); rock and soil scans from ambientCG (CC0); three.js (MIT). -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&display=swap">
+<style>
+:root{--sign:#f5c400;--ink:#14110d;--snow:#fff6ea;--dusk:#2a2330}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--dusk);color:var(--snow);font:500 17px/1.4 Hind,"Segoe UI",Arial,sans-serif;color-scheme:dark;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--sign);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#dawn,#view{position:fixed;inset:0;width:100%;height:100%}#view{touch-action:none;opacity:0;transition:opacity 1.6s}.ready #view{opacity:1}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 34px) max(22px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 30px) max(22px,env(safe-area-inset-left,0px));pointer-events:none;transition:opacity 1.2s,visibility 1.2s;background:linear-gradient(#1b1a2a99,#1b1a2a00 38%,#1b141000 58%,#1b1410b8)}
+.go #title{opacity:0;visibility:hidden}
+h1{margin:0;font-weight:600;font-size:clamp(52px,15vw,104px);line-height:.95;letter-spacing:-.025em;text-shadow:0 2px 30px #1a102055}
+#title p{margin:10px 0 0;max-width:22em;font-size:18px;text-shadow:0 1px 14px #1a1020aa}
+#foot{display:grid;gap:14px;justify-items:start}
+.sign{pointer-events:auto;background:var(--sign);color:var(--ink);font-weight:600;font-size:21px;padding:13px 54px 10px 22px;min-height:58px;clip-path:polygon(0 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,0 100%);text-align:left}
+#start:disabled{display:none}#load{display:grid;gap:8px;width:min(300px,70vw)}.ready #load{display:none}#load div{height:4px;background:#fff6ea44}#bar{display:block;height:4px;background:var(--sign);transform-origin:0 0;transform:scaleX(0)}
+#title small{font-size:14px;line-height:1.45;max-width:34em;opacity:.86;text-shadow:0 1px 8px #1a1020}
+</style>
+<svg id="dawn" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#56617f"/><stop offset=".42" stop-color="#d9a77c"/><stop offset=".6" stop-color="#e79a58"/><stop offset="1" stop-color="#5a3a35"/></linearGradient></defs><path fill="url(#g)" d="M0 0h400v800H0z"/><path fill="#8c7077" d="M0 400l40-22 36 8 44-40 40-10 30 26 46 34 60 18 104 14v400H0z"/><path fill="#4e3d47" d="M0 520l60-50 50-34 34-88 16-30 12 26 14-12 20 74 22 54 44 20 20 44 60 44 48 20v220H0z"/><path fill="#2b2128" d="M0 640l70-34 60-18 34-26 30 6 22 44 30 56 20 132H0z"/></svg>
+<canvas id="view" aria-label="First-person view of the ridge. Drag to look around."></canvas>
+<main id="title"><div><h1>Schäfler</h1><p>A walk along the ridge at sunset, 1,900 metres up, with a path as wide as your shoulders.</p></div>
+<div id="foot"><div id="load"><div><i id="bar"></i></div><span id="pct" role="status">0%</span></div>
+<button class="sign" id="start" type="button" disabled>Step out onto the ridge</button>
+<small>About seven minutes. Use headphones. It plays with height: strong wind, a slip and long drops. Crest heights from swisstopo; the rock detail and the width of the path are imagined.</small></div></main>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s .8s;text-shadow:0 1px 10px #120c14cc}.go #hud{opacity:1}#hud button,#hud .stick{pointer-events:none}.go #hud button,.go #hud .stick,.go #look{pointer-events:auto}
+#top{position:absolute;left:max(18px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#alt{display:block;font-size:25px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}#drop{font-size:14px;opacity:.9;font-variant-numeric:tabular-nums}
+#opt{display:flex;flex-direction:column;align-items:flex-end}#opt button{font-size:14px;padding:0 6px;min-height:44px;text-shadow:inherit;opacity:.92}
+#cap{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 188px);text-align:center;font-size:clamp(22px,6vw,32px);line-height:1.2;font-weight:500;opacity:0;transition:opacity .35s;text-wrap:balance}#cap.on{opacity:1;transition:opacity 1s}
+#hint{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:18px;transition:opacity .8s}#hint.gone{opacity:0}
+#low{position:absolute;left:max(22px,env(safe-area-inset-left,0px));right:max(22px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);display:grid;gap:10px;justify-items:center;max-width:620px;margin:auto}
+#walk{font-size:18px;min-height:52px;padding:10px 46px 7px 20px;text-shadow:none}
+#track{position:relative;width:100%;height:58px;padding:0 18px}#stops{position:absolute;left:18px;right:18px;top:0;height:58px}#stops::before{content:"";position:absolute;left:0;right:0;top:15px;height:2px;background:#fff6eaaa;box-shadow:0 0 8px #120c14aa}
+#stops button{position:absolute;top:0;width:48px;height:58px;margin-left:-24px;padding:9px 0 0;display:grid;justify-items:center;align-content:start;gap:5px;font-size:13px;line-height:1.05;text-shadow:inherit}#stops i{width:14px;height:14px;border-radius:50%;background:var(--snow);border:3px solid #3a2c30}
+#here{position:absolute;top:6px;width:20px;height:20px;margin-left:-10px;background:var(--sign);clip-path:polygon(0 0,62% 0,100% 50%,62% 100%,0 100%);z-index:1}
+#veil{position:fixed;inset:0;background:#0d090c;opacity:0;pointer-events:none;transition:opacity .4s}#veil.on{opacity:1}
+@media(max-height:520px){#cap{bottom:118px;font-size:20px}#low{gap:2px}#walk{min-height:44px;font-size:16px}}
+</style>
+<div id="hud"><div id="top"><div><span id="alt">1,919 m</span><span id="drop">Seealpsee 776 m below</span></div><div id="opt"><button id="snd" type="button" aria-pressed="true">Sound on</button><button id="steady" type="button" aria-pressed="false">Full sway</button></div></div>
+<div id="hint" class="gone">Drag to look around. Try looking down.</div><div id="cap" role="status" aria-live="polite"></div>
+<div id="limit" role="status"></div>
+<div id="selfie" class="pane"><div id="look"><div class="row"><button class="plate" type="button" data-k="who" data-v="f">Her</button><button class="plate" type="button" data-k="who" data-v="m">Him</button></div><div class="row" id="tones"></div><div class="row" id="jacks"></div></div>
+<div class="row"><button id="pose" class="plate" type="button">Arm down</button><button id="bLook" class="plate" type="button">Change look</button></div>
+<div class="trio"><button class="plate back" type="button">Done</button><button class="shut" type="button" aria-label="Take the selfie"></button><button id="wide" class="plate" type="button" aria-label="Switch lens">1×</button></div></div>
+<div id="drone" class="pane"><div class="row"><button id="orbit" class="plate" type="button" aria-pressed="false">Circle me</button><button class="plate back" type="button">Fly home</button></div>
+<div class="trio"><div><div class="stick" id="stL"><i></i></div><span class="lab">Height, turn</span></div><button class="shut" type="button" aria-label="Take a drone photo"></button><div><div class="stick" id="stR"><i></i></div><span class="lab">Fly</span></div></div></div>
+<div id="low"><div id="acts"><button id="bSelfie" class="plate" type="button">Selfie</button><button id="walk" class="sign" type="button" aria-pressed="true"><span>Stand still</span></button><button id="bDrone" class="plate" type="button">Drone</button></div><div id="track"><div id="stops"><b id="here"></b></div></div></div></div>
+<style>
+#acts{display:flex;align-items:center;justify-content:center;gap:10px}
+.plate{font-size:16px;font-weight:600;padding:9px 15px 6px;background:#f6f2ea;color:var(--ink);text-shadow:none!important;border-radius:3px}
+#acts .plate{display:none}.still[data-mode=walk] #acts .plate{display:block}
+.pane{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);display:none;padding:0 max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px))}
+[data-mode=selfie] #selfie,[data-mode=drone] #drone{display:grid;gap:14px;justify-items:center}[data-mode=selfie] #low,[data-mode=drone] #low,[data-mode=launch] #low,[data-mode=selfie] #cap,[data-mode=drone] #cap,[data-mode=selfie] #hint,[data-mode=drone] #hint,[data-mode=selfie] #steady,[data-mode=drone] #steady{display:none}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row .plate[aria-pressed=true]{background:var(--sign)}
+.shut{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #2b211f;box-shadow:0 0 0 3px #fff;padding:0;margin:4px}
+.trio{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:560px}.trio>:last-child{justify-self:end}.trio>:first-child{justify-self:start}
+.stick{width:124px;height:124px;border-radius:50%;background:#1b141866;border:2px solid #fff6ea99;touch-action:none;position:relative}.stick i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#fff6eae6;box-shadow:0 2px 8px #0006}
+.lab{display:block;text-align:center;font-size:14px;margin-top:6px}
+#limit{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top,0px) + 92px);text-align:center;font-size:16px;text-wrap:balance;opacity:0;transition:opacity .6s}#limit.on{opacity:1}
+#look{display:none;background:#f6f2ea;color:var(--ink);text-shadow:none;padding:14px 16px;border-radius:4px;gap:10px;width:min(340px,100%)}#look.on{display:grid;position:fixed;top:calc(env(safe-area-inset-top,0px) + 84px);left:50%;transform:translateX(-50%)}#look .plate[aria-pressed=true]{background:var(--ink)!important;color:#fff}#look .row{justify-content:flex-start;gap:9px}#look .plate{background:#e4ddd0;min-width:64px}
+#tones button,#jacks button{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid #f6f2ea;box-shadow:0 0 0 1px #0003}#tones button[aria-pressed=true],#jacks button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#album{position:fixed;inset:0;background:#120c10f2;display:none;place-items:center;align-content:center;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);z-index:5}#album.on{display:grid}
+#snap{max-width:100%;max-height:72vh;max-height:72dvh;border:8px solid #fbf9f4;border-bottom-width:30px;box-shadow:0 18px 50px #000a;transform:rotate(-1.2deg);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+#album p{margin:0;font-size:15px;text-align:center}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}#flash.on{animation:fl .5s ease-out}@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+@media(max-height:520px){.stick{width:96px;height:96px}.stick i{left:24px;top:24px}.shut{width:60px;height:60px}}
+</style>
+<div id="album" role="dialog" aria-label="Your photo"><img id="snap" alt="The photo you just took on the ridge"><p id="hold">Press and hold the photo to save it.</p><div class="row"><button id="keep" class="plate" type="button" hidden>Save photo</button><button id="more" class="plate" type="button">Back to the ridge</button></div><p id="said" role="status"></p></div>
+<div id="flash"></div><div id="veil"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/shaders.js"></script><script src="js/world.js"></script><script src="js/hiker.js"></script><script src="js/audio.js"></script><script src="js/app.js"></script>
+</body></html>
